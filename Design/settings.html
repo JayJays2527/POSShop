@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ตั้งค่า — JAY POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  .settings-layout{display:grid; grid-template-columns:220px 1fr; gap:24px; align-items:start;}
+  .settings-nav{display:flex; flex-direction:column; gap:2px;}
+  .settings-nav .s-item{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--radius-sm); font-size:13px; font-weight:500; color:var(--ink-soft); cursor:pointer;}
+  .settings-nav .s-item.active{background:var(--teal-50); color:var(--teal-700); font-weight:700;}
+  .avatar-row{display:flex; align-items:center; gap:16px; margin-bottom:22px;}
+  .avatar-row .avatar{width:64px;height:64px;font-size:22px;}
+  .section-divider{border-top:1px solid var(--line); margin:24px 0;}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-mark"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color:#fff"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg></div><div><div class="logo-word">JAY POS</div><div class="logo-sub">RETAIL</div></div></div>
+    <div class="nav-group-label">ขาย</div>
+    <a href="./pos.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/></svg>ขายหน้าร้าน</a>
+    <a href="./pos-history.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg>ประวัติการขาย</a>
+    <a href="./pos-closing.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17"/><path d="M7 14h4"/></svg>ปิดยอดประจำวัน</a>
+    <div class="nav-group-label">คลังสินค้า</div>
+    <a href="./dashboard.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg>แดชบอร์ด</a>
+    <a href="./products.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></svg>สินค้า<span class="nav-badge">6</span></a>
+    <a href="./categories.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4h5.5L20 7.5V13a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><circle cx="14" cy="8.5" r="1"/><path d="M4 9v9a2 2 0 0 0 2 2h9"/></svg>หมวดหมู่สินค้า</a>
+    <a href="./stock-in.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>รับเข้าสินค้า</a>
+    <a href="./stock-out.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="M7 13l5-5 5 5"/><path d="M5 4h14"/></svg>เบิกจ่ายสินค้า</a>
+    <div class="nav-group-label">ระบบ</div>
+    <a href="./reports.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M20 20v-3.5"/></svg>รายงาน</a>
+    <a href="./users.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6"/><circle cx="17" cy="8.5" r="2.4"/><path d="M15.5 12.2c2.3.4 4 2.6 4 5.3"/></svg>ผู้ใช้งาน</a>
+    <a href="./roles.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg>บทบาทและสิทธิ์</a>
+    <a href="./settings.html" class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg>ตั้งค่า</a>
+    <div class="sidebar-foot"><div class="sidebar-user"><div class="avatar">จ</div><div><div class="u-name">คุณเจ</div><div class="u-role">ผู้ดูแลระบบ</div></div></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-4.6-4.6"/></svg><input type="text" placeholder="ค้นหาสินค้า, บิล, SKU…" /></div>
+      <div class="topbar-actions"><button class="icon-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5c-4.5 3.4-6 5-6 8.2a6 6 0 0 0 12 0c0-3.2-1.5-4.8-6-8.2Z"/></svg><span class="ping"></span></button><div class="avatar" style="cursor:pointer">จ</div></div>
+    </header>
+
+    <div class="content">
+      <div class="page-head"><div><h1 class="t-h1" style="margin:0 0 4px">ตั้งค่า</h1><p class="t-body" style="margin:0">จัดการโปรไฟล์และความปลอดภัยของบัญชีคุณ</p></div></div>
+
+      <div class="settings-layout">
+        <div class="settings-nav">
+          <div class="s-item active"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6"/></svg>โปรไฟล์</div>
+          <div class="s-item"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>ความปลอดภัย</div>
+        </div>
+
+        <div>
+          <div class="card card-pad" style="margin-bottom:20px">
+            <div class="t-h3" style="margin:0 0 18px">ข้อมูลโปรไฟล์</div>
+            <div class="avatar-row">
+              <div class="avatar" style="background:var(--teal-500)">จ</div>
+              <div><button class="btn btn-ghost btn-sm">เปลี่ยนรูปโปรไฟล์</button><div class="t-caption" style="margin-top:6px">รองรับ JPG, PNG ขนาดไม่เกิน 2MB</div></div>
+              <span class="role-badge admin" style="margin-left:auto"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg>ผู้ดูแลระบบ</span>
+            </div>
+            <div class="field-grid" style="margin-bottom:16px">
+              <div class="field"><label>ชื่อ-นามสกุล</label><input class="input" value="เจษฎา ใจดี" /></div>
+              <div class="field"><label>อีเมล</label><input class="input" value="jay@jaypos.com" disabled /></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button></div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="t-h3" style="margin:0 0 4px">เปลี่ยนรหัสผ่าน</div>
+            <p class="t-small" style="margin:0 0 18px">แนะนำให้เปลี่ยนรหัสผ่านทุก 90 วันเพื่อความปลอดภัย</p>
+            <div class="field-grid" style="margin-bottom:16px">
+              <div class="field"><label>รหัสผ่านปัจจุบัน</label><input class="input" type="password" placeholder="••••••••" /></div>
+              <div></div>
+              <div class="field"><label>รหัสผ่านใหม่</label><input class="input" type="password" placeholder="อย่างน้อย 8 ตัว" /></div>
+              <div class="field"><label>ยืนยันรหัสผ่านใหม่</label><input class="input" type="password" placeholder="พิมพ์อีกครั้ง" /></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary">อัปเดตรหัสผ่าน</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

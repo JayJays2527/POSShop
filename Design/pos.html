@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ขายหน้าร้าน — JAY POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  .pos-layout{display:flex; gap:20px; align-items:flex-start;}
+  .pos-main{flex:1; min-width:0;}
+  .pos-cart{width:360px; flex:none; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-sm); position:sticky; top:24px; display:flex; flex-direction:column; max-height:calc(100vh - 112px);}
+  .cat-pills{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:16px;}
+  .pill{flex:none; padding:8px 15px; border-radius:var(--radius-full); font-size:12.5px; font-weight:600; color:var(--ink-soft); background:var(--panel); border:1px solid var(--line); cursor:pointer;}
+  .pill.active{background:var(--teal-600); color:#fff; border-color:var(--teal-600);}
+  .product-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  .cart-head{padding:16px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;}
+  .cart-body{padding:6px 18px; overflow-y:auto; flex:1;}
+  .cart-empty-hint{padding:30px 0; text-align:center; color:var(--slate); font-size:12.5px;}
+  .cart-summary{padding:16px 18px; border-top:1px solid var(--line); background:var(--paper);}
+  .sum-row{display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft); margin-bottom:8px;}
+  .sum-row.total{font-size:19px; font-weight:800; color:var(--ink); margin-top:10px; padding-top:10px; border-top:1px dashed var(--line-strong);}
+  .discount-input{display:flex; align-items:center; gap:8px;}
+  .discount-input input{width:100px; text-align:right;}
+  .pay-methods{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0;}
+  .pay-method{border:1.5px solid var(--line); border-radius:var(--radius-sm); padding:10px 6px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; font-size:11px; font-weight:600; color:var(--ink-soft);}
+  .pay-method.active{border-color:var(--teal-600); background:var(--teal-50); color:var(--teal-700);}
+  .pay-method .icon{color:inherit;}
+
+  .state-tag{font-family:var(--font-mono); font-size:10.5px; color:var(--teal-600); font-weight:700; letter-spacing:.04em; margin:52px 0 14px; display:block;}
+  .state-row{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px;}
+  .keypad button{padding:12px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--panel); font-weight:700; font-family:var(--font-mono); font-size:14px; cursor:pointer;}
+  .change-box{background:var(--teal-50); border:1px solid var(--teal-200); border-radius:var(--radius-sm); padding:14px; text-align:center; margin-top:14px;}
+  .change-box .cb-label{font-size:11px; color:var(--teal-700);}
+  .change-box .cb-value{font-size:26px; font-weight:800; color:var(--teal-700);}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-mark"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color:#fff"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg></div><div><div class="logo-word">JAY POS</div><div class="logo-sub">RETAIL</div></div></div>
+    <div class="nav-group-label">ขาย</div>
+    <a href="./pos.html" class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/></svg>ขายหน้าร้าน</a>
+    <a href="./pos-history.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg>ประวัติการขาย</a>
+    <a href="./pos-closing.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17"/><path d="M7 14h4"/></svg>ปิดยอดประจำวัน</a>
+    <div class="nav-group-label">คลังสินค้า</div>
+    <a href="./dashboard.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg>แดชบอร์ด</a>
+    <a href="./products.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></svg>สินค้า<span class="nav-badge">6</span></a>
+    <a href="./categories.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4h5.5L20 7.5V13a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><circle cx="14" cy="8.5" r="1"/><path d="M4 9v9a2 2 0 0 0 2 2h9"/></svg>หมวดหมู่สินค้า</a>
+    <a href="./stock-in.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>รับเข้าสินค้า</a>
+    <a href="./stock-out.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="M7 13l5-5 5 5"/><path d="M5 4h14"/></svg>เบิกจ่ายสินค้า</a>
+    <div class="nav-group-label">ระบบ</div>
+    <a href="./reports.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M20 20v-3.5"/></svg>รายงาน</a>
+    <a href="./users.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6"/><circle cx="17" cy="8.5" r="2.4"/><path d="M15.5 12.2c2.3.4 4 2.6 4 5.3"/></svg>ผู้ใช้งาน</a>
+    <a href="./roles.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg>บทบาทและสิทธิ์</a>
+    <a href="./settings.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg>ตั้งค่า</a>
+    <div class="sidebar-foot"><div class="sidebar-user"><div class="avatar">ม</div><div><div class="u-name">คุณมิ้น</div><div class="u-role">แคชเชียร์</div></div></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-search" style="max-width:none; flex:1">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-4.6-4.6"/></svg>
+        <input type="text" placeholder="สแกนบาร์โค้ด หรือค้นหาชื่อ/SKU แล้วกด Enter…" />
+      </div>
+      <div class="topbar-actions"><span class="chip chip-teal"><span class="dot"></span>กะวันนี้ · คุณมิ้น</span><div class="avatar" style="cursor:pointer">ม</div></div>
+    </header>
+
+    <div class="content">
+      <div class="pos-layout">
+        <div class="pos-main">
+          <div class="cat-pills">
+            <div class="pill active">ทั้งหมด</div>
+            <div class="pill">เครื่องดื่ม</div>
+            <div class="pill">อาหารแห้ง</div>
+            <div class="pill">เครื่องเขียน</div>
+            <div class="pill">ของใช้ในบ้าน</div>
+            <div class="pill">ขนม</div>
+          </div>
+
+          <div class="product-grid">
+            <div class="product-tile"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">น้ำดื่มขวด 600ml</div><div class="p-price">฿7.00</div><div class="p-stock">คงเหลือ 8</div></div>
+            <div class="product-tile"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">มาม่าต้มยำกุ้ง</div><div class="p-price">฿6.50</div><div class="p-stock">คงเหลือ 184</div></div>
+            <div class="product-tile"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">กาแฟกระป๋อง</div><div class="p-price">฿18.00</div><div class="p-stock">คงเหลือ 64</div></div>
+            <div class="product-tile" style="opacity:.45; cursor:not-allowed"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">ปากกาลูกลื่นสีน้ำเงิน</div><div class="p-price">฿8.00</div><div class="p-stock" style="color:var(--red-600)">หมดสต็อก</div></div>
+            <div class="product-tile"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">ขนมปังกรอบ</div><div class="p-price">฿15.00</div><div class="p-stock">คงเหลือ 40</div></div>
+            <div class="product-tile"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">นมถั่วเหลือง</div><div class="p-price">฿12.00</div><div class="p-stock">คงเหลือ 22</div></div>
+            <div class="product-tile"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">กระดาษ A4 80 แกรม</div><div class="p-price">฿120.00</div><div class="p-stock" style="color:var(--amber-600)">คงเหลือ 4 (ใกล้หมด)</div></div>
+            <div class="product-tile"><div class="thumb"><svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg></div><div class="p-name">ทิชชู่เปียก</div><div class="p-price">฿25.00</div><div class="p-stock">คงเหลือ 55</div></div>
+          </div>
+        </div>
+
+        <aside class="pos-cart">
+          <div class="cart-head">
+            <div class="t-h3" style="margin:0">ตะกร้า (3 รายการ)</div>
+            <button class="btn btn-ghost btn-sm">ล้าง</button>
+          </div>
+          <div class="cart-body">
+            <div class="cart-line">
+              <div style="flex:1"><div class="c-name">น้ำดื่มขวด 600ml</div><div class="c-unit">฿7.00 / ขวด</div></div>
+              <div class="qty-stepper"><button>−</button><span class="qty-val">2</span><button>+</button></div>
+              <div class="num strong" style="width:52px;text-align:right">14.00</div>
+            </div>
+            <div class="cart-line">
+              <div style="flex:1"><div class="c-name">มาม่าต้มยำกุ้ง</div><div class="c-unit">฿6.50 / ซอง</div></div>
+              <div class="qty-stepper"><button>−</button><span class="qty-val">3</span><button>+</button></div>
+              <div class="num strong" style="width:52px;text-align:right">19.50</div>
+            </div>
+            <div class="cart-line" style="border-bottom:none">
+              <div style="flex:1"><div class="c-name">กระดาษ A4 80 แกรม</div><div class="c-unit">฿120.00 / รีม</div></div>
+              <div class="qty-stepper"><button>−</button><span class="qty-val">10</span><button>+</button></div>
+              <div class="num strong" style="width:52px;text-align:right">1,200.00</div>
+            </div>
+          </div>
+          <div class="cart-summary">
+            <div class="sum-row"><span>ยอดรวมย่อย</span><span class="num">฿1,233.50</span></div>
+            <div class="sum-row discount-input"><span>ส่วนลดท้ายบิล</span><input class="input num" value="0.00" /></div>
+            <div class="sum-row total"><span>ยอดสุทธิ</span><span class="num">฿1,233.50</span></div>
+
+            <div class="pay-methods">
+              <div class="pay-method active"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/></svg>เงินสด</div>
+              <div class="pay-method"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/></svg>โอนเงิน</div>
+              <div class="pay-method"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/></svg>QR</div>
+            </div>
+
+            <button class="btn btn-gold btn-lg btn-block">ชำระเงิน ฿1,233.50</button>
+          </div>
+        </aside>
+      </div>
+
+      <span class="state-tag">STATE · หน้าต่างรับชำระเงิน (เงินสด) และใบเสร็จหลังชำระสำเร็จ</span>
+      <div class="state-row">
+        <div class="dialog-mock" style="max-width:none">
+          <div class="dialog-head"><h3>รับชำระเงินสด</h3></div>
+          <div class="dialog-body">
+            <div class="sum-row total" style="margin-top:0;border-top:none;padding-top:0"><span>ยอดสุทธิ</span><span class="num">฿1,233.50</span></div>
+            <div class="field" style="margin-top:16px"><label>รับเงินมา</label><input class="input num" style="font-size:20px;font-weight:700;text-align:right" value="1,500.00" /></div>
+            <div class="keypad">
+              <button>100</button><button>500</button><button>1,000</button>
+              <button>ถูกต้อง</button><button>+50</button><button>ล้าง</button>
+            </div>
+            <div class="change-box"><div class="cb-label">เงินทอน</div><div class="cb-value">฿266.50</div></div>
+          </div>
+          <div class="dialog-actions"><button class="btn btn-ghost">ยกเลิก</button><button class="btn btn-gold">ยืนยันรับชำระ</button></div>
+        </div>
+
+        <div class="dialog-mock" style="max-width:none">
+          <div class="dialog-head"><h3>ชำระเงินสำเร็จ</h3></div>
+          <div class="dialog-body" style="display:flex; justify-content:center; background:var(--paper)">
+            <div class="receipt">
+              <div style="text-align:center;font-weight:700;font-size:13px">JAY POS</div>
+              <div style="text-align:center;font-size:10px;color:var(--slate)">สาขาสำนักงานใหญ่</div>
+              <hr/>
+              <div class="r-row"><span>เลขที่บิล</span><span>INV-000183</span></div>
+              <div class="r-row"><span>วันที่</span><span>18/08/2569 14:41</span></div>
+              <div class="r-row"><span>แคชเชียร์</span><span>คุณมิ้น</span></div>
+              <hr/>
+              <div class="r-row"><span>น้ำดื่มขวด 600ml x2</span><span>14.00</span></div>
+              <div class="r-row"><span>มาม่าต้มยำกุ้ง x3</span><span>19.50</span></div>
+              <div class="r-row"><span>กระดาษ A4 x10</span><span>1,200.00</span></div>
+              <hr/>
+              <div class="r-row"><span>ยอดรวม</span><span>1,233.50</span></div>
+              <div class="r-row"><span>ส่วนลด</span><span>0.00</span></div>
+              <div class="r-row" style="font-weight:700"><span>สุทธิ</span><span>1,233.50</span></div>
+              <div class="r-row"><span>รับเงินสด</span><span>1,500.00</span></div>
+              <div class="r-row"><span>เงินทอน</span><span>266.50</span></div>
+              <hr/>
+              <div style="text-align:center;font-size:10px;color:var(--slate)">ขอบคุณที่ใช้บริการ</div>
+            </div>
+          </div>
+          <div class="dialog-actions"><button class="btn btn-ghost"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="8" rx="1.5"/><rect x="7.5" y="14" width="9" height="4.5" rx="1"/></svg>พิมพ์ใบเสร็จ</button><button class="btn btn-primary">เริ่มบิลใหม่</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

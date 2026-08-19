@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ปิดยอดประจำวัน — JAY POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  .closing-split{display:grid; grid-template-columns:1.2fr 1fr; gap:20px; align-items:start;}
+  .breakdown-row{display:flex; align-items:center; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line);}
+  .breakdown-row:last-child{border-bottom:none;}
+  .breakdown-row .b-label{display:flex; align-items:center; gap:9px; font-size:13px; color:var(--ink-soft);}
+  .breakdown-row .b-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;}
+  .diff-box{border-radius:var(--radius-md); padding:18px; text-align:center; margin-top:16px;}
+  .diff-box.ok{background:var(--green-100);}
+  .diff-box .d-label{font-size:11.5px; font-weight:600;}
+  .diff-box .d-value{font-size:26px; font-weight:800;}
+  .diff-box.ok .d-label, .diff-box.ok .d-value{color:var(--green-600);}
+  .state-tag{font-family:var(--font-mono); font-size:10.5px; color:var(--teal-600); font-weight:700; letter-spacing:.04em; margin:48px 0 14px; display:block;}
+  .locked-note{display:flex; gap:9px; align-items:flex-start; background:var(--teal-50); border:1px solid var(--teal-200); color:var(--teal-700); border-radius:var(--radius-sm); padding:12px 14px; font-size:12px; margin-bottom:16px;}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-mark"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color:#fff"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg></div><div><div class="logo-word">JAY POS</div><div class="logo-sub">RETAIL</div></div></div>
+    <div class="nav-group-label">ขาย</div>
+    <a href="./pos.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/></svg>ขายหน้าร้าน</a>
+    <a href="./pos-history.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg>ประวัติการขาย</a>
+    <a href="./pos-closing.html" class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17"/><path d="M7 14h4"/></svg>ปิดยอดประจำวัน</a>
+    <div class="nav-group-label">คลังสินค้า</div>
+    <a href="./dashboard.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg>แดชบอร์ด</a>
+    <a href="./products.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></svg>สินค้า<span class="nav-badge">6</span></a>
+    <a href="./categories.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4h5.5L20 7.5V13a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><circle cx="14" cy="8.5" r="1"/><path d="M4 9v9a2 2 0 0 0 2 2h9"/></svg>หมวดหมู่สินค้า</a>
+    <a href="./stock-in.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>รับเข้าสินค้า</a>
+    <a href="./stock-out.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="M7 13l5-5 5 5"/><path d="M5 4h14"/></svg>เบิกจ่ายสินค้า</a>
+    <div class="nav-group-label">ระบบ</div>
+    <a href="./reports.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M20 20v-3.5"/></svg>รายงาน</a>
+    <a href="./users.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6"/><circle cx="17" cy="8.5" r="2.4"/><path d="M15.5 12.2c2.3.4 4 2.6 4 5.3"/></svg>ผู้ใช้งาน</a>
+    <a href="./roles.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg>บทบาทและสิทธิ์</a>
+    <a href="./settings.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg>ตั้งค่า</a>
+    <div class="sidebar-foot"><div class="sidebar-user"><div class="avatar">ม</div><div><div class="u-name">คุณมิ้น</div><div class="u-role">แคชเชียร์</div></div></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-4.6-4.6"/></svg><input type="text" placeholder="ค้นหาสินค้า, บิล, SKU…" /></div>
+      <div class="topbar-actions"><button class="icon-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5c-4.5 3.4-6 5-6 8.2a6 6 0 0 0 12 0c0-3.2-1.5-4.8-6-8.2Z"/></svg><span class="ping"></span></button><div class="avatar" style="cursor:pointer">ม</div></div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div><h1 class="t-h1" style="margin:0 0 4px">ปิดยอดประจำวัน</h1><p class="t-body" style="margin:0">คุณมิ้น · 18 ส.ค. 2569 · ปิดยอดได้ 1 ครั้งต่อวัน</p></div>
+      </div>
+
+      <div class="closing-split">
+        <div class="card card-pad">
+          <div class="t-h3" style="margin:0 0 4px">สรุปยอดขายวันนี้ (คำนวณอัตโนมัติ)</div>
+          <div class="t-caption" style="margin-bottom:14px">นับเฉพาะบิลสถานะ COMPLETED</div>
+
+          <div class="breakdown-row">
+            <div class="b-label"><div class="b-icon" style="background:var(--teal-50);color:var(--teal-600)"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/></svg></div>ยอดขายรวม</div>
+            <div class="num t-h3" style="margin:0">฿48,320.00</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="b-label"><div class="b-icon" style="background:var(--green-100);color:var(--green-600)"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/></svg></div>เงินสด</div>
+            <div class="num">฿31,450.00</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="b-label"><div class="b-icon" style="background:var(--blue-100);color:var(--blue-600)"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/></svg></div>โอนเงิน</div>
+            <div class="num">฿10,870.00</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="b-label"><div class="b-icon" style="background:var(--violet-100);color:var(--violet-600)"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/></svg></div>QR พร้อมเพย์</div>
+            <div class="num">฿6,000.00</div>
+          </div>
+          <div class="breakdown-row">
+            <div class="b-label"><div class="b-icon" style="background:var(--line);color:var(--slate)"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/></svg></div>จำนวนบิล / ยกเลิก</div>
+            <div class="num">37 บิล / 1 ยกเลิก</div>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="t-h3" style="margin:0 0 4px">นับเงินสดปิดยอด</div>
+          <p class="t-small" style="margin:0 0 16px">กรอกจำนวนเงินสดที่นับได้จริงในลิ้นชัก ระบบจะคำนวณส่วนต่างให้อัตโนมัติ</p>
+          <div class="field" style="margin-bottom:14px">
+            <label>เงินสดที่นับได้จริง</label>
+            <input class="input num" style="font-size:20px;font-weight:700;text-align:right" value="31,450.00" />
+          </div>
+          <div class="diff-box ok">
+            <div class="d-label">ส่วนต่าง (นับได้ − ยอดขายเงินสด)</div>
+            <div class="d-value">฿0.00 ตรง</div>
+          </div>
+          <div class="field" style="margin-top:16px"><label>หมายเหตุ (ถ้ามี)</label><textarea class="input" rows="2" placeholder="เช่น เหตุผลกรณีเงินขาด/เกิน"></textarea></div>
+          <button class="btn btn-primary btn-lg btn-block" style="margin-top:16px">ยืนยันปิดยอดวันนี้</button>
+        </div>
+      </div>
+
+      <span class="state-tag">STATE · หลังปิดยอดแล้ว (read-only) + ประวัติการปิดยอด</span>
+      <div class="locked-note">
+        <svg class="icon" viewBox="0 0 24 24" style="flex:none"><circle cx="12" cy="12" r="8.2"/><path d="m8.3 12.3 2.6 2.6 5-5.2"/></svg>
+        <div>ปิดยอดวันนี้เรียบร้อยแล้วเมื่อ 20:05 น. — บิลของวันนี้ทั้งหมด <strong>ยกเลิก (void) ไม่ได้อีก</strong></div>
+      </div>
+
+      <div class="datatable-wrap">
+        <table>
+          <thead><tr><th>วันที่</th><th>แคชเชียร์</th><th style="text-align:right">ยอดขายรวม</th><th style="text-align:right">เงินสดนับได้</th><th style="text-align:right">ส่วนต่าง</th><th>ปิดยอดเมื่อ</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">18/08/2569</td><td>คุณมิ้น</td><td class="num" style="text-align:right">48,320.00</td><td class="num" style="text-align:right">31,450.00</td><td class="num" style="text-align:right;color:var(--green-600);font-weight:700">0.00</td><td class="mono">20:05</td></tr>
+            <tr><td class="mono">17/08/2569</td><td>คุณเจ</td><td class="num" style="text-align:right">39,110.00</td><td class="num" style="text-align:right">26,850.00</td><td class="num" style="text-align:right;color:var(--red-600);font-weight:700">−50.00</td><td class="mono">19:52</td></tr>
+            <tr><td class="mono">16/08/2569</td><td>คุณมิ้น</td><td class="num" style="text-align:right">41,900.00</td><td class="num" style="text-align:right">29,300.00</td><td class="num" style="text-align:right;color:var(--green-600);font-weight:700">0.00</td><td class="mono">19:48</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

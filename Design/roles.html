@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทบาทและสิทธิ์ — JAY POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  .roles-layout{display:grid; grid-template-columns:250px 1fr; gap:20px; align-items:start;}
+  .role-list{display:flex; flex-direction:column; gap:6px;}
+  .role-item{display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:var(--radius-md); border:1px solid var(--line); background:var(--panel); cursor:pointer;}
+  .role-item.active{border-color:var(--teal-500); background:var(--teal-50);}
+  .role-item .r-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .role-item .r-name{font-size:13px; font-weight:700; color:var(--ink);}
+  .role-item .r-count{font-size:11px; color:var(--slate);}
+  .role-item .r-lock{margin-left:auto; color:var(--slate-soft);}
+  .add-role-btn{display:flex; align-items:center; justify-content:center; gap:8px; padding:12px; border-radius:var(--radius-md); border:1.5px dashed var(--line-strong); color:var(--teal-600); font-size:12.5px; font-weight:600; cursor:pointer;}
+  .add-role-btn:hover{background:var(--teal-50);}
+  .matrix-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .matrix-head .m-title{display:flex; align-items:center; gap:10px;}
+  .system-note{display:flex; gap:8px; align-items:flex-start; background:var(--gold-100); border:1px solid var(--gold-300); color:var(--gold-600); border-radius:var(--radius-sm); padding:10px 12px; font-size:12px; margin-bottom:16px;}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="logo-mark"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color:#fff"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg></div><div><div class="logo-word">JAY POS</div><div class="logo-sub">RETAIL</div></div></div>
+    <div class="nav-group-label">ขาย</div>
+    <a href="./pos.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/></svg>ขายหน้าร้าน</a>
+    <a href="./pos-history.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg>ประวัติการขาย</a>
+    <a href="./pos-closing.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17"/><path d="M7 14h4"/></svg>ปิดยอดประจำวัน</a>
+    <div class="nav-group-label">คลังสินค้า</div>
+    <a href="./dashboard.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg>แดชบอร์ด</a>
+    <a href="./products.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></svg>สินค้า<span class="nav-badge">6</span></a>
+    <a href="./categories.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4h5.5L20 7.5V13a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><circle cx="14" cy="8.5" r="1"/><path d="M4 9v9a2 2 0 0 0 2 2h9"/></svg>หมวดหมู่สินค้า</a>
+    <a href="./stock-in.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>รับเข้าสินค้า</a>
+    <a href="./stock-out.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="M7 13l5-5 5 5"/><path d="M5 4h14"/></svg>เบิกจ่ายสินค้า</a>
+    <div class="nav-group-label">ระบบ</div>
+    <a href="./reports.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M20 20v-3.5"/></svg>รายงาน</a>
+    <a href="./users.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6"/><circle cx="17" cy="8.5" r="2.4"/><path d="M15.5 12.2c2.3.4 4 2.6 4 5.3"/></svg>ผู้ใช้งาน</a>
+    <a href="./roles.html" class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg>บทบาทและสิทธิ์</a>
+    <a href="./settings.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg>ตั้งค่า</a>
+    <div class="sidebar-foot"><div class="sidebar-user"><div class="avatar">จ</div><div><div class="u-name">คุณเจ</div><div class="u-role">ผู้ดูแลระบบ</div></div></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-search"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-4.6-4.6"/></svg><input type="text" placeholder="ค้นหาสินค้า, บิล, SKU…" /></div>
+      <div class="topbar-actions"><button class="icon-btn"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5c-4.5 3.4-6 5-6 8.2a6 6 0 0 0 12 0c0-3.2-1.5-4.8-6-8.2Z"/></svg><span class="ping"></span></button><div class="avatar" style="cursor:pointer">จ</div></div>
+    </header>
+
+    <div class="content">
+      <div class="page-head">
+        <div><h1 class="t-h1" style="margin:0 0 4px">บทบาทและสิทธิ์</h1><p class="t-body" style="margin:0">กำหนดว่าแต่ละบทบาทเข้าหน้าไหนได้บ้าง และทำอะไรได้บ้าง (View/Add/Edit/Delete)</p></div>
+      </div>
+
+      <div class="roles-layout">
+        <div class="role-list">
+          <div class="role-item active">
+            <div class="r-icon" style="background:var(--teal-100);color:var(--teal-700)"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg></div>
+            <div><div class="r-name">ผู้จัดการร้าน</div><div class="r-count">2 คน</div></div>
+          </div>
+          <div class="role-item">
+            <div class="r-icon" style="background:var(--ink);color:#fff"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg></div>
+            <div><div class="r-name">ผู้ดูแลระบบ</div><div class="r-count">1 คน</div></div>
+            <svg class="icon icon-sm r-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          </div>
+          <div class="role-item">
+            <div class="r-icon" style="background:var(--blue-100);color:var(--blue-600)"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg></div>
+            <div><div class="r-name">แคชเชียร์</div><div class="r-count">4 คน</div></div>
+          </div>
+          <div class="add-role-btn"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เพิ่มบทบาทใหม่</div>
+        </div>
+
+        <div>
+          <div class="matrix-head">
+            <div class="m-title">
+              <div style="width:40px;height:40px;border-radius:10px;background:var(--teal-100);color:var(--teal-700);display:flex;align-items:center;justify-content:center">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg>
+              </div>
+              <div><div class="t-h2" style="margin:0">ผู้จัดการร้าน</div><div class="t-small">ดูแลสต็อกและยอดขายทั้งหมด ยกเว้นจัดการผู้ใช้</div></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-ghost btn-sm">ลบบทบาท</button>
+              <button class="btn btn-primary btn-sm">บันทึกการเปลี่ยนแปลง</button>
+            </div>
+          </div>
+
+          <div class="datatable-wrap">
+            <table class="perm-table">
+              <thead><tr><th>หน้า / Resource</th><th class="perm-col">View</th><th class="perm-col">Add</th><th class="perm-col">Edit</th><th class="perm-col">Delete</th><th class="perm-col">ลัด</th></tr></thead>
+              <tbody>
+                <tr><td><div class="res-name">แดชบอร์ด</div><div class="res-key">DASHBOARD</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">สินค้า</div><div class="res-key">PRODUCTS</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">หมวดหมู่สินค้า</div><div class="res-key">CATEGORIES</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">รับเข้าสินค้า</div><div class="res-key">STOCK_IN</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">เบิกจ่ายสินค้า</div><div class="res-key">STOCK_OUT</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">ขายหน้าร้าน</div><div class="res-key">POS</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">ประวัติการขาย</div><div class="res-key">POS_HISTORY</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">ปิดยอดประจำวัน</div><div class="res-key">POS_CLOSING</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">รายงาน</div><div class="res-key">REPORTS</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td></tr>
+
+                <tr><td><div class="res-name">ผู้ใช้งาน</div><div class="res-key">USERS</div></td>
+                  <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+                  <td class="perm-cell"><span class="perm-check"></span></td>
+                  <td class="perm-cell"><span class="perm-check"></span></td>
+                  <td class="perm-cell"><span class="perm-check"></span></td>
+                  <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full">Full</button><button class="preset-btn readonly active">RO</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <span class="t-caption" style="display:block; margin:56px 0 12px; font-family:var(--font-mono); color:var(--teal-600); font-weight:700; letter-spacing:.04em">STATE · เลือกบทบาทระบบ "ผู้ดูแลระบบ" (แก้ไขไม่ได้)</span>
+      <div class="system-note">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" style="flex:none"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+        <div>บทบาท "ผู้ดูแลระบบ" เป็นบทบาทของระบบ (Full ทุกหน้าเสมอ) — แก้ชื่อ ลบ หรือปรับสิทธิ์ไม่ได้ เพื่อป้องกันระบบเหลือผู้ใช้ 0 คนที่จัดการสิทธิ์ได้</div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

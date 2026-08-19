@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAY POS — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  body{background:var(--paper);}
+  .shell{max-width:1180px; margin:0 auto; padding:0 28px 140px;}
+  section{margin-top:84px;}
+  .section-head{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--line-strong); padding-bottom:12px; margin-bottom:26px;}
+  .section-num{font-family:var(--font-mono); font-size:12.5px; color:var(--teal-600); font-weight:700;}
+  .section-head h2{margin:0; font-size:20px; font-weight:700; letter-spacing:-0.01em; color:var(--ink);}
+  .section-note{font-size:13px; color:var(--slate); margin:-16px 0 26px; max-width:600px; line-height:1.6;}
+
+  .hero{background:linear-gradient(160deg,var(--teal-800) 0%, var(--teal-600) 55%, var(--teal-500) 100%); color:#fff; padding:64px 28px 44px; position:relative; overflow:hidden;}
+  .hero::before{content:''; position:absolute; inset:0; background-image:radial-gradient(circle at 12% 25%, rgba(255,255,255,.14) 0, transparent 38%), radial-gradient(circle at 90% 80%, rgba(255,255,255,.10) 0, transparent 42%);}
+  .hero-inner{max-width:1180px; margin:0 auto; position:relative;}
+  .hero-eyebrow{font-family:var(--font-mono); font-size:12px; letter-spacing:0.16em; color:var(--gold-300); text-transform:uppercase; margin:0 0 18px; display:flex; align-items:center; gap:10px;}
+  .hero-title{font-size:clamp(30px,4.2vw,44px); font-weight:800; letter-spacing:-0.02em; margin:0 0 10px; line-height:1.08;}
+  .hero-sub{font-size:15px; color:rgba(255,255,255,.78); max-width:600px; margin:0 0 36px; line-height:1.65;}
+  .hero-logo{display:flex; align-items:center; gap:12px; margin-bottom:26px;}
+  .hero-logo .logo-mark{width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center;}
+  .hero-logo .logo-word{font-size:20px; font-weight:800;}
+  .hero-logo .logo-sub{font-size:11px; color:rgba(255,255,255,.65); letter-spacing:0.08em;}
+
+  .receipt-strip{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  .receipt-card{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:var(--radius-md); padding:16px; backdrop-filter:blur(2px);}
+  .receipt-card .rc-label{font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; color:rgba(255,255,255,.6); margin-bottom:6px;}
+  .receipt-card .rc-value{font-family:var(--font-mono); font-size:18px; font-weight:700;}
+
+  .swatch-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:16px;}
+  .swatch{border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden; background:var(--panel);}
+  .swatch-fill{height:60px;}
+  .swatch-meta{padding:10px 12px;}
+  .swatch-name{font-size:12.5px; font-weight:700; color:var(--ink);}
+  .swatch-hex{font-family:var(--font-mono); font-size:11px; color:var(--slate); margin-top:2px;}
+  .scale-row{display:grid; grid-template-columns:110px repeat(9,1fr); gap:0; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--line); margin-bottom:14px;}
+  .scale-row .scale-label{display:flex; align-items:center; padding:0 14px; font-size:12px; font-weight:700; color:var(--ink-soft); background:var(--panel);}
+  .scale-swatch{height:56px; display:flex; align-items:flex-end; padding:6px 8px; font-family:var(--font-mono); font-size:9.5px;}
+
+  .type-row{display:flex; align-items:baseline; justify-content:space-between; gap:24px; padding:18px 0; border-bottom:1px solid var(--line);}
+  .type-row:first-of-type{border-top:1px solid var(--line);}
+  .type-label{font-family:var(--font-mono); font-size:11px; color:var(--slate); width:160px; flex:none;}
+  .type-sample{flex:1;}
+  .font-pairing{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:32px;}
+  .font-pairing .fp-card{border:1px solid var(--line); border-radius:var(--radius-md); padding:20px; background:var(--panel);}
+  .fp-card .fp-tag{font-size:10.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--teal-600); margin-bottom:8px;}
+  .fp-card .fp-sample{font-size:22px; font-weight:700; color:var(--ink); margin-bottom:4px;}
+  .fp-card .fp-note{font-size:12px; color:var(--slate);}
+
+  .icon-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius-md); overflow:hidden;}
+  .icon-cell{background:var(--panel); padding:18px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;}
+  .icon-cell .icon{width:24px; height:24px; color:var(--teal-600); stroke-width:1.6;}
+  .icon-cell .ic-name{font-size:11px; font-weight:600; color:var(--ink);}
+  .icon-cell .ic-hugeicon{font-family:var(--font-mono); font-size:9.5px; color:var(--slate);}
+
+  .row{display:flex; flex-wrap:wrap; gap:12px; align-items:center;}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  .field-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:20px;}
+
+  footer{margin-top:110px; padding:30px; text-align:center; font-family:var(--font-mono); font-size:11px; color:var(--slate); border-top:1px solid var(--line);}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">JAY POS &middot; Design System v1.1</p>
+    <div class="hero-logo">
+      <div class="logo-mark">
+        <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg>
+      </div>
+      <div>
+        <div class="logo-word">JAY POS</div>
+        <div class="logo-sub">RETAIL POINT OF SALE</div>
+      </div>
+    </div>
+    <h1 class="hero-title">โทเค็นและคอมโพเนนต์สำหรับระบบขายหน้าร้าน</h1>
+    <p class="hero-sub">ออกแบบให้อ่านง่ายบนจอแคชเชียร์ ตัวเลขชัด สแกนสถานะไว และใช้งานต่อเนื่องได้ทั้งวันโดยไม่ล้าตา — สร้างจากสีแบรนด์ <strong>#01787B</strong> ผสาน Inter + Anuphan และไอคอนตระกูล Hugeicons Stroke Rounded เวอร์ชันนี้เพิ่มคอมโพเนนต์สำหรับระบบสิทธิ์ผู้ใช้ (Role-Based Permission)</p>
+
+    <div class="receipt-strip">
+      <div class="receipt-card"><div class="rc-label">Brand</div><div class="rc-value">#01787B</div></div>
+      <div class="receipt-card"><div class="rc-label">Thai type</div><div class="rc-value" style="font-family:'Anuphan'">Anuphan</div></div>
+      <div class="receipt-card"><div class="rc-label">Latin type</div><div class="rc-value" style="font-family:'Inter'">Inter</div></div>
+      <div class="receipt-card"><div class="rc-label">Icons</div><div class="rc-value" style="font-size:13px">Hugeicons · Stroke Rounded</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+
+  <section id="color">
+    <div class="section-head"><span class="section-num">01</span><h2>Color</h2></div>
+    <p class="section-note">Teal (#01787B) เป็นสีแบรนด์หลัก ใช้กับปุ่มหลัก/แถบนำทาง/ลิงก์เน้น &nbsp;Gold เป็นสีเน้นรองสำหรับ CTA พิเศษ/โปรโมชัน/badge บทบาท &nbsp;สีสถานะ (เขียว/เหลือง/แดง/น้ำเงิน/ม่วง) ใช้เฉพาะความหมายเชิงสถานะเท่านั้น ไม่ใช้แทนสีแบรนด์</p>
+
+    <h3 class="t-h3" style="margin:0 0 12px;color:var(--ink-soft)">Teal — Brand scale</h3>
+    <div class="scale-row">
+      <div class="scale-label">teal</div>
+      <div class="scale-swatch" style="background:var(--teal-50);color:var(--ink)">50</div>
+      <div class="scale-swatch" style="background:var(--teal-100);color:var(--ink)">100</div>
+      <div class="scale-swatch" style="background:var(--teal-200);color:var(--ink)">200</div>
+      <div class="scale-swatch" style="background:var(--teal-300);color:var(--ink)">300</div>
+      <div class="scale-swatch" style="background:var(--teal-400);color:#fff">400</div>
+      <div class="scale-swatch" style="background:var(--teal-500);color:#fff">500</div>
+      <div class="scale-swatch" style="background:var(--teal-600);color:#fff">600 ★</div>
+      <div class="scale-swatch" style="background:var(--teal-700);color:#fff">700</div>
+      <div class="scale-swatch" style="background:var(--teal-800);color:#fff">800</div>
+    </div>
+    <p class="t-caption" style="margin:0 0 28px">★ 600 = แบรนด์หลัก #01787B — ใช้เป็นค่าเริ่มต้นของปุ่มหลัก/โลโก้/แถบไซด์บาร์</p>
+
+    <div class="grid-2">
+      <div>
+        <h3 class="t-h3" style="margin:0 0 12px;color:var(--ink-soft)">Accent &amp; Neutrals</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-fill" style="background:var(--gold-400)"></div><div class="swatch-meta"><div class="swatch-name">Gold (accent)</div><div class="swatch-hex">#F2A63D</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--ink)"></div><div class="swatch-meta"><div class="swatch-name">Ink</div><div class="swatch-hex">#0B2426</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--slate)"></div><div class="swatch-meta"><div class="swatch-name">Slate</div><div class="swatch-hex">#5B7679</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--paper); border-bottom:1px solid var(--line)"></div><div class="swatch-meta"><div class="swatch-name">Paper (bg)</div><div class="swatch-hex">#F4F8F8</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--line-strong)"></div><div class="swatch-meta"><div class="swatch-name">Line strong</div><div class="swatch-hex">#B9CBCB</div></div></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="t-h3" style="margin:0 0 12px;color:var(--ink-soft)">Status (ความหมายเชิงระบบ)</h3>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch-fill" style="background:var(--green-500)"></div><div class="swatch-meta"><div class="swatch-name">Success</div><div class="swatch-hex">#16A34A</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--amber-500)"></div><div class="swatch-meta"><div class="swatch-name">Warning</div><div class="swatch-hex">#D97706</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--red-500)"></div><div class="swatch-meta"><div class="swatch-name">Danger</div><div class="swatch-hex">#DC2626</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--blue-500)"></div><div class="swatch-meta"><div class="swatch-name">Info / โอน</div><div class="swatch-hex">#2563EB</div></div></div>
+          <div class="swatch"><div class="swatch-fill" style="background:var(--violet-500)"></div><div class="swatch-meta"><div class="swatch-name">QR payment</div><div class="swatch-hex">#7C3AED</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="type">
+    <div class="section-head"><span class="section-num">02</span><h2>Typography</h2></div>
+    <p class="section-note">ผสมสองฟอนต์ผ่าน font-stack เดียว: <span class="t-code">'Inter','Anuphan',sans-serif</span> — อังกฤษ/ตัวเลขเรนเดอร์ด้วย Inter, ไทยเรนเดอร์ด้วย Anuphan โดยอัตโนมัติ (font fallback ตาม glyph coverage) ตัวเลข/รหัส/ราคาใช้ JetBrains Mono เพื่อให้คอลัมน์ตัวเลขเรียงชิดกันบนจอแคชเชียร์</p>
+
+    <div class="font-pairing">
+      <div class="fp-card">
+        <div class="fp-tag">Anuphan — ภาษาไทย</div>
+        <div class="fp-sample" style="font-family:'Anuphan'">ขายหน้าร้าน ปิดยอดประจำวัน</div>
+        <div class="fp-note">น้ำหนักที่ใช้: 400 / 500 / 600 / 700 / 800</div>
+      </div>
+      <div class="fp-card">
+        <div class="fp-tag">Inter — English &amp; Numerals</div>
+        <div class="fp-sample" style="font-family:'Inter'">JAY POS · INV-000182</div>
+        <div class="fp-note">น้ำหนักที่ใช้: 400 / 500 / 600 / 700 / 800</div>
+      </div>
+    </div>
+
+    <div class="type-row"><div class="type-label">display / 32</div><div class="type-sample t-display">฿12,480.00</div></div>
+    <div class="type-row"><div class="type-label">h1 / 24</div><div class="type-sample t-h1">ขายหน้าร้าน (POS)</div></div>
+    <div class="type-row"><div class="type-label">h2 / 19</div><div class="type-sample t-h2">สินค้าใกล้หมด — 6 รายการ</div></div>
+    <div class="type-row"><div class="type-label">h3 / 15</div><div class="type-sample t-h3">วิธีชำระเงิน</div></div>
+    <div class="type-row"><div class="type-label">body / 14</div><div class="type-sample t-body">บันทึกการขายจะตัดสต็อกทันทีผ่าน StockTransaction และไม่สามารถขายเกินจำนวนที่มีอยู่จริงได้</div></div>
+    <div class="type-row"><div class="type-label">small / 12.5</div><div class="type-sample t-small">แคชเชียร์: คุณเจ · 18 ส.ค. 2569 14:32</div></div>
+    <div class="type-row"><div class="type-label">caption / 11.5</div><div class="type-sample t-caption">อัปเดตล่าสุดเมื่อครู่</div></div>
+    <div class="type-row"><div class="type-label">mono / code</div><div class="type-sample"><span class="t-code">saleNumber = INV-000182</span></div></div>
+  </section>
+
+  <section id="icons">
+    <div class="section-head"><span class="section-num">03</span><h2>Icons — Hugeicons (Stroke Rounded)</h2></div>
+    <p class="section-note">ไอคอนในเอกสารนี้วาดขึ้นให้ตรงสไตล์ (เส้น 1.6px มุมโค้งมน 24×24) สำหรับใช้ประกอบ mockup — ตอน implement จริงให้ติดตั้งแพ็กเกจ <span class="t-code">@hugeicons/react</span> (free) แล้วแทนที่ด้วยไอคอนชื่อที่กำกับไว้ใต้แต่ละช่อง</p>
+    <div class="icon-grid">
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg><div class="ic-name">Dashboard</div><div class="ic-hugeicon">home-09</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/><path d="M12 12v8"/></svg><div class="ic-name">สินค้า</div><div class="ic-hugeicon">package</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4h5.5L20 7.5V13a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><circle cx="14" cy="8.5" r="1"/><path d="M4 9v9a2 2 0 0 0 2 2h9"/></svg><div class="ic-name">หมวดหมู่</div><div class="ic-hugeicon">tag-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg><div class="ic-name">รับเข้า</div><div class="ic-hugeicon">download-04</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20V9"/><path d="M7 13l5-5 5 5"/><path d="M5 4h14"/></svg><div class="ic-name">เบิกออก</div><div class="ic-hugeicon">upload-04</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="16.5" cy="20" r="1.2"/></svg><div class="ic-name">ขายหน้าร้าน</div><div class="ic-hugeicon">shopping-cart-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M6 3h9l3 3v15H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg><div class="ic-name">ประวัติการขาย</div><div class="ic-hugeicon">invoice-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 10h17"/><path d="M7 14h4"/></svg><div class="ic-name">ปิดยอด/เงินสด</div><div class="ic-hugeicon">wallet-02</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M20 20v-3.5"/></svg><div class="ic-name">รายงาน</div><div class="ic-hugeicon">chart-bar-line</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.4 2.5-6 5.5-6s5.5 2.6 5.5 6"/><circle cx="17" cy="8.5" r="2.4"/><path d="M15.5 12.2c2.3.4 4 2.6 4 5.3"/></svg><div class="ic-name">ผู้ใช้งาน</div><div class="ic-hugeicon">user-group</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg><div class="ic-name">บทบาท/สิทธิ์</div><div class="ic-hugeicon">shield-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18 6l-1.6 1.6M7.6 16.4 6 18M18 18l-1.6-1.6M7.6 7.6 6 6"/></svg><div class="ic-name">ตั้งค่า</div><div class="ic-hugeicon">settings-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-4.6-4.6"/></svg><div class="ic-name">ค้นหา</div><div class="ic-hugeicon">search-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><div class="ic-name">เพิ่ม</div><div class="ic-hugeicon">add-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M5 7h14M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 .6 12a2 2 0 0 0 2 1.9h4.8a2 2 0 0 0 2-1.9L18 7"/></svg><div class="ic-name">ลบ</div><div class="ic-hugeicon">delete-02</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20v-3.5L15 5.5a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L8.5 21H4Z"/><path d="M13 7l4 4"/></svg><div class="ic-name">แก้ไข</div><div class="ic-hugeicon">edit-02</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5c-4.5 3.4-6 5-6 8.2a6 6 0 0 0 12 0c0-3.2-1.5-4.8-6-8.2Z"/></svg><div class="ic-name">แจ้งเตือน</div><div class="ic-hugeicon">notification-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4 3 19h18L12 4Z"/><path d="M12 10.5v3.2"/></svg><div class="ic-name">ใกล้หมด</div><div class="ic-hugeicon">alert-diamond</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="m8.3 12.3 2.6 2.6 5-5.2"/></svg><div class="ic-name">สำเร็จ</div><div class="ic-hugeicon">checkmark-circle-02</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="m9.3 9.3 5.4 5.4M14.7 9.3l-5.4 5.4"/></svg><div class="ic-name">ยกเลิก/void</div><div class="ic-hugeicon">cancel-circle</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="m6.5 6.5 11 11"/></svg><div class="ic-name">ไม่มีสิทธิ์เข้าถึง</div><div class="ic-hugeicon">cancel-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg><div class="ic-name">แสดงรหัสผ่าน</div><div class="ic-hugeicon">view</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 3.5l17 17"/><path d="M9.9 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a13.5 13.5 0 0 1-2.6 3.3M6.2 7.3A13 13 0 0 0 2.5 12S6 18.5 12 18.5a9.8 9.8 0 0 0 3.9-.8M9.9 9.9a2.6 2.6 0 0 0 3.6 3.7"/></svg><div class="ic-name">ซ่อนรหัสผ่าน</div><div class="ic-hugeicon">view-off</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><div class="ic-name">รหัสผ่าน</div><div class="ic-hugeicon">lock-password</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg><div class="ic-name">อีเมล</div><div class="ic-hugeicon">mail-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg><div class="ic-name">ถัดไป</div><div class="ic-hugeicon">arrow-right-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg><div class="ic-name">ย้อนกลับ</div><div class="ic-hugeicon">arrow-left-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M15 4h4.5V8.5"/><path d="M19.5 4 13 10.5"/><path d="M9 20H4.5V15.5"/><path d="M4.5 20 11 13.5"/></svg><div class="ic-name">ออกจากระบบ</div><div class="ic-hugeicon">logout-01</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="14" r="1"/></svg><div class="ic-name">วันที่</div><div class="ic-hugeicon">calendar-03</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><path d="M7 14.5h4"/></svg><div class="ic-name">บัตร/โอน</div><div class="ic-hugeicon">bank-transfer</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="12" cy="12.5" r="2.6"/><path d="M6.5 7 5 4.5h14L17.5 7"/></svg><div class="ic-name">เงินสด</div><div class="ic-hugeicon">money-04</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 15h3.2M14 18.5h6M17.5 15v6"/></svg><div class="ic-name">QR</div><div class="ic-hugeicon">qr-code</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="8" rx="1.5"/><rect x="7.5" y="14" width="9" height="4.5" rx="1"/></svg><div class="ic-name">พิมพ์ใบเสร็จ</div><div class="ic-hugeicon">printer</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18" r="1.3"/></svg><div class="ic-name">เมนูเพิ่มเติม</div><div class="ic-hugeicon">more-vertical</div></div>
+      <div class="icon-cell"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><div class="ic-name">ตัวกรอง</div><div class="ic-hugeicon">filter</div></div>
+    </div>
+  </section>
+
+  <section id="buttons">
+    <div class="section-head"><span class="section-num">04</span><h2>Buttons</h2></div>
+    <p class="section-note">Primary (teal) ใช้กับการกระทำหลักของหน้าเท่านั้น 1 ปุ่มต่อบริบท &nbsp;Gold สำหรับ CTA ที่ต้องการความโดดเด่นเป็นพิเศษ (เช่น "ยืนยันชำระเงิน")</p>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn btn-primary">บันทึกสินค้า</button>
+      <button class="btn btn-gold">ยืนยันชำระเงิน</button>
+      <button class="btn btn-ghost">ยกเลิก</button>
+      <button class="btn btn-subtle">ดูรายละเอียด</button>
+      <button class="btn btn-danger">ยกเลิกบิล</button>
+      <button class="btn btn-danger-solid">ลบถาวร</button>
+      <button class="btn btn-primary" disabled>กำลังบันทึก…</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-lg">ปุ่มใหญ่ (lg)</button>
+      <button class="btn btn-primary">ปุ่มปกติ (md)</button>
+      <button class="btn btn-primary btn-sm">ปุ่มเล็ก (sm)</button>
+      <button class="btn btn-ghost btn-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="btn btn-primary"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>เพิ่มสินค้า</button>
+    </div>
+  </section>
+
+  <section id="status">
+    <div class="section-head"><span class="section-num">05</span><h2>Badges / Status chips / Role badges</h2></div>
+    <div class="row" style="margin-bottom:18px">
+      <span class="chip chip-success"><span class="dot"></span>COMPLETED</span>
+      <span class="chip chip-danger"><span class="dot"></span>VOIDED</span>
+      <span class="chip chip-warning"><span class="dot"></span>ใกล้หมด</span>
+      <span class="chip chip-neutral"><span class="dot"></span>หมดสต็อก</span>
+      <span class="chip chip-teal"><span class="dot"></span>ปิดยอดแล้ว</span>
+    </div>
+    <p class="t-small" style="margin:0 0 10px">Payment method chips</p>
+    <div class="row" style="margin-bottom:18px">
+      <span class="chip chip-success"><span class="dot"></span>เงินสด</span>
+      <span class="chip chip-info"><span class="dot"></span>โอนเงิน</span>
+      <span class="chip chip-violet"><span class="dot"></span>QR พร้อมเพย์</span>
+    </div>
+    <p class="t-small" style="margin:0 0 10px">Role badges (ใช้ในหน้า /users, /roles)</p>
+    <div class="row">
+      <span class="role-badge admin"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.2c0 4.4 3 7.7 7 8.8 4-1.1 7-4.4 7-8.8V6l-7-2.5Z"/></svg>ผู้ดูแลระบบ</span>
+      <span class="role-badge manager">ผู้จัดการร้าน</span>
+      <span class="role-badge cashier">แคชเชียร์</span>
+      <span class="role-badge none">ยังไม่กำหนดสิทธิ์</span>
+    </div>
+  </section>
+
+  <section id="fields">
+    <div class="section-head"><span class="section-num">06</span><h2>Form fields</h2></div>
+    <div class="field-grid">
+      <div class="field">
+        <label>SKU</label>
+        <input class="input" type="text" value="SKU-1008" />
+        <div class="field-hint">สร้างอัตโนมัติ หรือกำหนดเองได้</div>
+      </div>
+      <div class="field">
+        <label>ชื่อสินค้า <span class="req">*</span></label>
+        <div class="input-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg>
+          <input class="input" type="text" placeholder="ค้นหา / พิมพ์ชื่อสินค้า" />
+        </div>
+      </div>
+      <div class="field">
+        <label>รหัสผ่าน</label>
+        <div class="input-icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          <input class="input" type="password" value="••••••••" style="padding-right:38px" />
+          <button class="icon-trail" type="button"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+        </div>
+      </div>
+      <div class="field">
+        <label>จำนวนที่เบิก</label>
+        <input class="input" type="text" value="" />
+        <div class="field-hint error"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4 3 19h18L12 4Z"/><path d="M12 10.5v3.2"/></svg>จำนวนต้องมากกว่า 0</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards">
+    <div class="section-head"><span class="section-num">07</span><h2>Stat tiles &amp; Cards</h2></div>
+    <div class="grid-3" style="margin-bottom:20px">
+      <div class="stat-tile">
+        <div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/></svg></div>
+        <div class="stat-value">฿48,320</div>
+        <div class="stat-label">ยอดขายวันนี้</div>
+        <span class="stat-delta up">↑ 12.4% จากเมื่อวาน</span>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-icon" style="background:var(--amber-100); color:var(--amber-600)"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4 3 19h18L12 4Z"/><path d="M12 10.5v3.2"/></svg></div>
+        <div class="stat-value">6</div>
+        <div class="stat-label">สินค้าใกล้หมด</div>
+        <span class="stat-delta down">↓ ต้องสั่งซื้อเพิ่ม</span>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="6" y="3" width="9" height="9" rx="1.5"/><rect x="9" y="12" width="9" height="9" rx="1.5"/></svg></div>
+        <div class="stat-value">312</div>
+        <div class="stat-label">รายการสินค้าทั้งหมด</div>
+      </div>
+    </div>
+    <div class="card card-pad" style="max-width:420px">
+      <div class="t-h3" style="margin-bottom:6px">การ์ดทั่วไป</div>
+      <div class="t-body">ใช้ <span class="t-code">.card</span> เป็นพื้นผิวมาตรฐานของแผงข้อมูล เส้นขอบบาง + เงาเบา ให้ความรู้สึกลอยเล็กน้อยจากพื้นหลัง paper</div>
+    </div>
+  </section>
+
+  <section id="tabs">
+    <div class="section-head"><span class="section-num">08</span><h2>Tabs</h2></div>
+    <div class="tabs">
+      <div class="tab active">ทั้งหมด <span class="count">312</span></div>
+      <div class="tab">ใกล้หมด <span class="count">6</span></div>
+      <div class="tab">หมดสต็อก <span class="count">2</span></div>
+    </div>
+  </section>
+
+  <section id="table">
+    <div class="section-head"><span class="section-num">09</span><h2>Data table</h2></div>
+    <p class="section-note">แถวชิด ตัวเลข/รหัสใช้ mono + tabular numerals สถานะแสดงเป็น chip เสมอ ปุ่มจัดการอยู่ชิดขวา</p>
+    <div class="datatable-wrap">
+      <table>
+        <thead><tr><th>เลขที่บิล</th><th>แคชเชียร์</th><th>เวลา</th><th>วิธีชำระ</th><th style="text-align:right">ยอดรวม</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">INV-000182</td><td>คุณเจ</td><td class="mono">14:32</td><td><span class="chip chip-success"><span class="dot"></span>เงินสด</span></td><td class="num strong" style="text-align:right">1,240.00</td><td><span class="chip chip-success"><span class="dot"></span>COMPLETED</span></td><td class="row-actions"><button class="btn btn-ghost btn-sm">ดู</button></td></tr>
+          <tr><td class="mono">INV-000181</td><td>คุณมิ้น</td><td class="mono">13:58</td><td><span class="chip chip-violet"><span class="dot"></span>QR</span></td><td class="num strong" style="text-align:right">560.00</td><td><span class="chip chip-danger"><span class="dot"></span>VOIDED</span></td><td class="row-actions"><button class="btn btn-ghost btn-sm">ดู</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="dialog">
+    <div class="section-head"><span class="section-num">10</span><h2>Dialog</h2></div>
+    <div class="dialog-mock">
+      <div class="dialog-head"><h3>ยกเลิกบิล INV-000181?</h3></div>
+      <div class="dialog-body">ระบบจะคืนสต็อกสินค้าทุกรายการในบิลนี้โดยอัตโนมัติ และไม่สามารถกู้คืนบิลที่ยกเลิกแล้วได้ ยกเลิกได้เฉพาะบิลที่ขายในวันนี้เท่านั้น</div>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost">ปิด</button>
+        <button class="btn btn-danger-solid">ยืนยันยกเลิกบิล</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="nav">
+    <div class="section-head"><span class="section-num">11</span><h2>Navigation (sidebar sample)</h2></div>
+    <div style="width:260px; border-radius:var(--radius-md); overflow:hidden; box-shadow:var(--shadow-md)">
+      <div class="sidebar" style="min-height:auto">
+        <div class="sidebar-brand">
+          <div class="logo-mark"><svg class="icon icon-sm" viewBox="0 0 24 24" style="color:#fff"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg></div>
+          <div><div class="logo-word">JAY POS</div><div class="logo-sub">RETAIL</div></div>
+        </div>
+        <div class="nav-item active"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h2.2L7 15.2A2 2 0 0 0 9 17h7.6a2 2 0 0 0 2-1.6L20 8H6"/></svg>ขายหน้าร้าน</div>
+        <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5 12 4l8 5.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1V9.5Z"/></svg>แดชบอร์ด</div>
+        <div class="nav-item"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 8 12 4l8.5 4-8.5 4-8.5-4Z"/><path d="M3.5 8v8L12 20l8.5-4V8"/></svg>สินค้า<span class="nav-badge">6</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="permissions">
+    <div class="section-head"><span class="section-num">12</span><h2>Permission matrix (หน้า /roles)</h2></div>
+    <p class="section-note">แถว = หน้า/โมดูล (Resource) · คอลัมน์ = View/Add/Edit/Delete · ช่องสีเทาจางถูก disable เพราะ
+      action นั้นไม่มีความหมายกับ resource นั้น (เช่น Edit/Delete บน Stock In) · ปุ่มลัด Full/Readonly กดรวดเดียวได้ทั้งแถว</p>
+    <div class="datatable-wrap">
+      <table class="perm-table">
+        <thead><tr><th>หน้า / Resource</th><th class="perm-col">View</th><th class="perm-col">Add</th><th class="perm-col">Edit</th><th class="perm-col">Delete</th><th class="perm-col">ลัด</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="res-name">สินค้า</div><div class="res-key">PRODUCTS</div></td>
+            <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+            <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+            <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+            <td class="perm-cell"><span class="perm-check"></span></td>
+            <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full active">Full</button><button class="preset-btn readonly">RO</button></div></td>
+          </tr>
+          <tr>
+            <td><div class="res-name">รับเข้าสินค้า</div><div class="res-key">STOCK_IN</div></td>
+            <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+            <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+            <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+            <td class="perm-cell"><span class="perm-check disabled">—</span></td>
+            <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full">Full</button><button class="preset-btn readonly">RO</button></div></td>
+          </tr>
+          <tr>
+            <td><div class="res-name">ผู้ใช้งาน</div><div class="res-key">USERS</div></td>
+            <td class="perm-cell"><span class="perm-check on"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span></td>
+            <td class="perm-cell"><span class="perm-check"></span></td>
+            <td class="perm-cell"><span class="perm-check"></span></td>
+            <td class="perm-cell"><span class="perm-check"></span></td>
+            <td class="perm-cell"><div class="perm-preset"><button class="preset-btn full">Full</button><button class="preset-btn readonly active">RO</button></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer>JAY POS — Design System · internal reference · v1.1</footer>
+
+</body>
+</html>
