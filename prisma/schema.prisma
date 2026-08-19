@@ -1,0 +1,220 @@
+// StockApp — Prisma schema
+// Phase 1/2:   Product, StockTransaction + Better Auth (user/session/account/verification)
+// Phase 2.5:   Category, Sale, SaleItem, CashierClosing + StockTransaction.saleId
+// Role / RolePermission อยู่นอกขอบเขต v1 (ดู Docs/spec.md §7 Out of Scope)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionType {
+  IN
+  OUT
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  QR
+}
+
+enum SaleStatus {
+  COMPLETED
+  VOIDED
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+
+  @@map("category")
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  sku          String   @unique
+  name         String
+  categoryId   String
+  unit         String
+  quantity     Int      @default(0)
+  reorderPoint Int      @default(0)
+  price        Decimal  @db.Decimal(12, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Restrict — ลบหมวดหมู่ที่ยังมีสินค้าผูกอยู่ไม่ได้ (F8)
+  category     Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  transactions StockTransaction[]
+  saleItems    SaleItem[]
+
+  @@index([categoryId])
+  @@index([name])
+  @@map("product")
+}
+
+model StockTransaction {
+  id        String          @id @default(cuid())
+  productId String
+  type      TransactionType
+  quantity  Int
+  note      String?
+  saleId    String?
+  createdAt DateTime        @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sale    Sale?   @relation(fields: [saleId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@index([createdAt])
+  @@index([saleId])
+  @@map("stock_transaction")
+}
+
+model Sale {
+  id             String        @id @default(cuid())
+  saleNumber     String        @unique
+  status         SaleStatus    @default(COMPLETED)
+  subtotal       Decimal       @db.Decimal(12, 2)
+  discount       Decimal       @default(0) @db.Decimal(12, 2)
+  total          Decimal       @db.Decimal(12, 2)
+  paymentMethod  PaymentMethod
+  amountReceived Decimal       @db.Decimal(12, 2)
+  changeDue      Decimal       @default(0) @db.Decimal(12, 2)
+  note           String?
+  cashierId      String
+  voidedAt       DateTime?
+  voidedById     String?
+  voidReason     String?
+  createdAt      DateTime      @default(now())
+
+  cashier      User               @relation("SaleCashier", fields: [cashierId], references: [id], onDelete: Restrict)
+  voidedBy     User?              @relation("SaleVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+  items        SaleItem[]
+  transactions StockTransaction[]
+
+  @@index([createdAt])
+  @@index([cashierId])
+  @@index([status])
+  @@map("sale")
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  productId String
+  quantity  Int
+  unitPrice Decimal @db.Decimal(12, 2)
+  subtotal  Decimal @db.Decimal(12, 2)
+
+  sale    Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  // Restrict — ลบสินค้าที่เคยขายไปแล้วไม่ได้ เพื่อรักษาความถูกต้องของบิลเก่า
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_item")
+}
+
+model CashierClosing {
+  id            String   @id @default(cuid())
+  cashierId     String
+  closingDate   DateTime @db.Date
+  totalSales    Decimal  @db.Decimal(12, 2)
+  totalCash     Decimal  @db.Decimal(12, 2)
+  totalTransfer Decimal  @db.Decimal(12, 2)
+  totalQR       Decimal  @db.Decimal(12, 2)
+  billCount     Int
+  voidedCount   Int
+  countedCash   Decimal  @db.Decimal(12, 2)
+  difference    Decimal  @db.Decimal(12, 2)
+  note          String?
+  closedAt      DateTime @default(now())
+
+  cashier User @relation(fields: [cashierId], references: [id], onDelete: Cascade)
+
+  @@unique([cashierId, closingDate])
+  @@index([closingDate])
+  @@map("cashier_closing")
+}
+
+// ---------------------------------------------------------------------------
+// Better Auth — ตารางมาตรฐาน (สร้างตาม better-auth prisma adapter)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions    Session[]
+  accounts    Account[]
+  sales       Sale[]           @relation("SaleCashier")
+  voidedSales Sale[]           @relation("SaleVoidedBy")
+  closings    CashierClosing[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  issuer                String
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([issuer, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}

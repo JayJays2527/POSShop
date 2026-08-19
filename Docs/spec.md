@@ -41,10 +41,10 @@ ledger การเคลื่อนไหวสต็อกยังคงเ�
   (login/register/forgot-password/reset-password + guard ทุกหน้า), **ระบบ POS** (ตะกร้า + checkout,
   วิธีชำระเงิน CASH/TRANSFER/QR, ส่วนลดท้ายบิล, ใบเสร็จแสดง+พิมพ์ผ่าน browser, void บิลในวันเดียวกัน,
   ประวัติการขาย, ส่วนขยาย Dashboard/Reports สำหรับยอดขาย)
-  **ระบบสิทธิ์ผู้ใช้** (Role-Based Permission ผ่าน Better Auth — กำหนด View/Add/Edit/Delete หรือ Full/Readonly
-  ต่อผู้ใช้ต่อหน้าได้)
-- **Out of scope (v1):** ดูรายละเอียดครบใน [7. Out of Scope](#7-out-of-scope-v1) — ออกแบบ schema/โครงสร้าง
-  ให้ต่อยอดฟีเจอร์เหล่านี้ได้ในอนาคต
+- **Authentication ≠ Authorization:** v1 ทำเฉพาะ **การพิสูจน์ตัวตน** (ใครเข้าระบบได้) — **ยังไม่ทำการแบ่งสิทธิ์**
+  (ใครทำอะไรได้) ผู้ใช้ทุกคนที่ล็อกอินสำเร็จเข้าถึงได้ทุกหน้าและทำได้ทุก action เท่ากัน
+- **Out of scope (v1):** **ระบบสิทธิ์ผู้ใช้ (Role-Based Permission)** และรายการอื่น ๆ — ดูรายละเอียดครบใน
+  [7. Out of Scope](#7-out-of-scope-v1) — ออกแบบ schema/โครงสร้างให้ต่อยอดฟีเจอร์เหล่านี้ได้ในอนาคต
 
 ---
 
@@ -130,6 +130,9 @@ ledger การเคลื่อนไหวสต็อกยังคงเ�
 | `closedAt` | DateTime | auto | เวลาที่กดปิดยอด |
 
 ### Role
+> ⛔ **นอกขอบเขต v1** — พิมพ์เขียวสำหรับเฟสถัดไป (ดู [§7 Out of Scope](#7-out-of-scope-v1))
+> ครอบคลุมตั้งแต่ `Role` จนถึง `Better Auth — ส่วนขยาย User` ด้านล่างนี้ — ยังไม่สร้างตารางเหล่านี้ใน v1
+
 | ฟิลด์ | ชนิด | เงื่อนไข | คำอธิบาย |
 |---|---|---|---|
 | `id` | String | PK | รหัสภายในระบบ |
@@ -170,6 +173,7 @@ enum SaleStatus {
   VOIDED
 }
 
+// ⛔ enum ต่อไปนี้อยู่นอกขอบเขต v1 — พิมพ์เขียวสำหรับเฟสถัดไป (ดู §7 Out of Scope)
 enum PermissionAction {
   VIEW
   ADD
@@ -177,6 +181,7 @@ enum PermissionAction {
   DELETE
 }
 
+// ⛔ นอกขอบเขต v1
 enum ResourceKey {
   DASHBOARD
   PRODUCTS
@@ -196,8 +201,8 @@ enum ResourceKey {
 - `Product 1 — * StockTransaction` (สินค้าหนึ่งมีได้หลายรายการเคลื่อนไหว)
 - `Product 1 — * SaleItem`, `Sale 1 — * SaleItem`, `Sale 1 — * StockTransaction` (ผ่าน `saleId`)
 - `User 1 — * CashierClosing` (แคชเชียร์หนึ่งคนปิดยอดได้วันละ 1 ครั้ง — unique `(cashierId, closingDate)`)
-- `Role 1 — * RolePermission` (บทบาทหนึ่งมีสิทธิ์ได้หลาย resource แต่ resource ละไม่เกิน 1 แถว)
-- `Role 1 — * User` (ผู้ใช้หนึ่งคนมีได้ 1 บทบาท ผ่าน `User.roleId`) — **ลบ Role ไม่ได้ถ้ายังมีผู้ใช้ผูกอยู่**
+- ⛔ *(นอกขอบเขต v1)* `Role 1 — * RolePermission` (บทบาทหนึ่งมีสิทธิ์ได้หลาย resource แต่ resource ละไม่เกิน 1 แถว)
+- ⛔ *(นอกขอบเขต v1)* `Role 1 — * User` (ผู้ใช้หนึ่งคนมีได้ 1 บทบาท ผ่าน `User.roleId`) — **ลบ Role ไม่ได้ถ้ายังมีผู้ใช้ผูกอยู่**
 - ทุกครั้งที่บันทึก `StockTransaction`:
   - `type = IN`  → `product.quantity += quantity`
   - `type = OUT` → `product.quantity -= quantity` **โดยต้อง `quantity ≤ product.quantity`**
@@ -260,8 +265,11 @@ enum ResourceKey {
 
 ## 4. ระบบสิทธิ์ผู้ใช้ (Better Auth + Role-Based Permission)
 
-ทุกหน้า/ทุกฟีเจอร์ในเอกสารนี้ (F1–F9) ถูกครอบด้วยชั้นสิทธิ์นี้เพิ่มเติม — ตรรกะธุรกิจของแต่ละฟีเจอร์ไม่เปลี่ยน
-เพียงแต่ผู้ใช้ต้อง**มีสิทธิ์ที่เหมาะสมก่อนถึงจะเข้าหน้า/กดปุ่มนั้นได้**
+> ⛔ **ทั้งหัวข้อนี้อยู่นอกขอบเขต v1** — พิมพ์เขียวสำหรับเฟสถัดไป (ดู [§7 Out of Scope](#7-out-of-scope-v1))
+> ใน v1 ผู้ใช้ทุกคนที่ล็อกอินสำเร็จเข้าถึงได้ทุกหน้าและทำได้ทุก action เท่ากัน
+
+เมื่อยกมาทำจริง ทุกหน้า/ทุกฟีเจอร์ในเอกสารนี้ (F1–F9) จะถูกครอบด้วยชั้นสิทธิ์นี้เพิ่มเติม — ตรรกะธุรกิจของแต่ละ
+ฟีเจอร์ไม่เปลี่ยน เพียงแต่ผู้ใช้ต้อง**มีสิทธิ์ที่เหมาะสมก่อนถึงจะเข้าหน้า/กดปุ่มนั้นได้**
 
 ### หลักการ
 - ใช้ **Better Auth** เป็น authentication เหมือนเดิม (login/register/forgot-password/reset-password + session)
@@ -315,82 +323,85 @@ enum ResourceKey {
 สร้าง / อ่าน / แก้ไข / ลบ สินค้า พร้อม SKU
 
 **Acceptance Criteria**
-- [ ] สร้างสินค้าใหม่ได้ โดยระบุ name, category, unit, price, reorderPoint
-- [ ] SKU สร้างอัตโนมัติแบบไม่ซ้ำ (`SKU-1001`, `SKU-1002`, …) หรือผู้ใช้กรอกเองได้
-- [ ] บันทึก SKU ซ้ำ → ระบบปฏิเสธพร้อมข้อความแจ้งเตือน
-- [ ] แสดงรายการสินค้าทั้งหมด พร้อมค้นหา/กรองตามชื่อหรือหมวดหมู่
-- [ ] แก้ไขข้อมูลสินค้าได้ (ยกเว้นการแก้ quantity ตรง ๆ — ต้องผ่าน Stock In/Out หรือ POS)
-- [ ] ลบสินค้าได้ พร้อมยืนยันก่อนลบ
-- [ ] ฟิลด์ตัวเลข (price, reorderPoint) ต้องเป็นค่าไม่ติดลบ มิฉะนั้น validation ปฏิเสธ
+- [x] สร้างสินค้าใหม่ได้ โดยระบุ name, category, unit, price, reorderPoint
+- [x] SKU สร้างอัตโนมัติแบบไม่ซ้ำ (`SKU-1001`, `SKU-1002`, …) หรือผู้ใช้กรอกเองได้
+- [x] บันทึก SKU ซ้ำ → ระบบปฏิเสธพร้อมข้อความแจ้งเตือน
+- [x] แสดงรายการสินค้าทั้งหมด พร้อมค้นหา/กรองตามชื่อหรือหมวดหมู่
+- [x] แก้ไขข้อมูลสินค้าได้ (ยกเว้นการแก้ quantity ตรง ๆ — ต้องผ่าน Stock In/Out หรือ POS)
+- [x] ลบสินค้าได้ พร้อมยืนยันก่อนลบ
+- [x] ฟิลด์ตัวเลข (price, reorderPoint) ต้องเป็นค่าไม่ติดลบ มิฉะนั้น validation ปฏิเสธ
 
 ### F2 — รับสินค้าเข้าคลัง (Stock In)
 บันทึกการรับสินค้าและเพิ่มยอดคงเหลือ
 
 **Acceptance Criteria**
-- [ ] เลือกสินค้า + ระบุจำนวน (> 0) + หมายเหตุ (optional) แล้วบันทึกได้
-- [ ] บันทึกสำเร็จ → สร้าง `StockTransaction(type=IN)` และ `product.quantity` เพิ่มขึ้นตามจำนวน
-- [ ] การสร้างรายการ + อัปเดตยอด อยู่ใน transaction เดียว (ล้มเหลวพร้อมกันทั้งคู่ถ้ามี error)
-- [ ] จำนวน ≤ 0 → validation ปฏิเสธ
+- [x] เลือกสินค้า + ระบุจำนวน (> 0) + หมายเหตุ (optional) แล้วบันทึกได้
+- [x] บันทึกสำเร็จ → สร้าง `StockTransaction(type=IN)` และ `product.quantity` เพิ่มขึ้นตามจำนวน
+- [x] การสร้างรายการ + อัปเดตยอด อยู่ใน transaction เดียว (ล้มเหลวพร้อมกันทั้งคู่ถ้ามี error)
+- [x] จำนวน ≤ 0 → validation ปฏิเสธ
 
 ### F3 — เบิกจ่ายสินค้า (Stock Out) + กันเบิกเกิน
 บันทึกการเบิกและลดยอดคงเหลือ โดยห้ามเบิกเกินที่มี
 
 **Acceptance Criteria**
-- [ ] เลือกสินค้า + ระบุจำนวน (> 0) + หมายเหตุ (ผู้เบิก/แผนก/เหตุผล) แล้วบันทึกได้
-- [ ] **ถ้า `quantity > product.quantity` → ระบบปฏิเสธ ไม่ตัดสต็อก และไม่สร้าง transaction** พร้อมข้อความชัดเจน
-- [ ] บันทึกสำเร็จ → สร้าง `StockTransaction(type=OUT)` และ `product.quantity` ลดลงตามจำนวน
-- [ ] การตรวจยอด + สร้างรายการ + หักสต็อก อยู่ใน `prisma.$transaction` เดียวกัน (กัน race condition)
-- [ ] ยอดคงเหลือหลังเบิกต้องไม่ติดลบเสมอ
+- [x] เลือกสินค้า + ระบุจำนวน (> 0) + หมายเหตุ (ผู้เบิก/แผนก/เหตุผล) แล้วบันทึกได้
+- [x] **ถ้า `quantity > product.quantity` → ระบบปฏิเสธ ไม่ตัดสต็อก และไม่สร้าง transaction** พร้อมข้อความชัดเจน
+- [x] บันทึกสำเร็จ → สร้าง `StockTransaction(type=OUT)` และ `product.quantity` ลดลงตามจำนวน
+- [x] การตรวจยอด + สร้างรายการ + หักสต็อก อยู่ใน `prisma.$transaction` เดียวกัน (กัน race condition)
+- [x] ยอดคงเหลือหลังเบิกต้องไม่ติดลบเสมอ
 
 ### F4 — Dashboard + แจ้งเตือนสินค้าใกล้หมด
 ภาพรวมสต็อกและรายการที่ต้องเติม
 
 **Acceptance Criteria**
-- [ ] แสดงสรุป: จำนวนสินค้าทั้งหมด, มูลค่าสต็อกรวม (Σ quantity × price), จำนวนรายการใกล้หมด
-- [ ] แสดงรายการสินค้าที่ `quantity ≤ reorderPoint` เป็นการ์ด/ตารางแจ้งเตือน
-- [ ] มี Badge/ตัวเลขนับจำนวนสินค้าใกล้หมดใน navigation
-- [ ] แสดงรายการเคลื่อนไหวล่าสุด (recent transactions)
-- [ ] เมื่อ Stock In จนเกิน reorderPoint แล้ว รายการนั้นหลุดจากการแจ้งเตือนทันที
+- [x] แสดงสรุป: จำนวนสินค้าทั้งหมด, มูลค่าสต็อกรวม (Σ quantity × price), จำนวนรายการใกล้หมด
+- [x] แสดงรายการสินค้าที่ `quantity ≤ reorderPoint` เป็นการ์ด/ตารางแจ้งเตือน
+- [x] มี Badge/ตัวเลขนับจำนวนสินค้าใกล้หมดใน navigation
+- [x] แสดงรายการเคลื่อนไหวล่าสุด (recent transactions)
+- [x] เมื่อ Stock In จนเกิน reorderPoint แล้ว รายการนั้นหลุดจากการแจ้งเตือนทันที
 
 ### F5 — ขายหน้าร้าน (POS Checkout)
-- [ ] เพิ่มสินค้าลงตะกร้าได้ (ค้นหาด้วยชื่อ/SKU), ปรับจำนวน/ลบรายการก่อน checkout จริง
-- [ ] ใส่ส่วนลดท้ายบิลได้ (บาท), ระบบตรวจ `0 ≤ discount ≤ subtotal`
-- [ ] เลือกวิธีชำระเงิน CASH/TRANSFER/QR ได้; กรณี CASH คำนวณเงินทอนถูกต้อง real-time
-- [ ] Checkout เป็น `prisma.$transaction` เดียว: สร้าง Sale+SaleItem + สร้าง StockTransaction(OUT) + ลด quantity พร้อมกัน
-- [ ] **ถ้าบรรทัดใดในตะกร้าขอจำนวนเกินสต็อกที่มี → ปฏิเสธทั้งบิล ไม่ตัดสต็อกบางส่วน** พร้อมข้อความชัดเจนว่าสินค้าใดไม่พอ
-- [ ] หลัง checkout สำเร็จ แสดงใบเสร็จบนหน้าจอและพิมพ์ผ่าน browser ได้
-- [ ] เลขที่บิล (`saleNumber`) ไม่ซ้ำกันเสมอ แม้ขายพร้อมกันหลาย session (auto-gen ปลอดภัยจาก race condition)
+- [x] เพิ่มสินค้าลงตะกร้าได้ (ค้นหาด้วยชื่อ/SKU), ปรับจำนวน/ลบรายการก่อน checkout จริง
+- [x] ใส่ส่วนลดท้ายบิลได้ (บาท), ระบบตรวจ `0 ≤ discount ≤ subtotal`
+- [x] เลือกวิธีชำระเงิน CASH/TRANSFER/QR ได้; กรณี CASH คำนวณเงินทอนถูกต้อง real-time
+- [x] Checkout เป็น `prisma.$transaction` เดียว: สร้าง Sale+SaleItem + สร้าง StockTransaction(OUT) + ลด quantity พร้อมกัน
+- [x] **ถ้าบรรทัดใดในตะกร้าขอจำนวนเกินสต็อกที่มี → ปฏิเสธทั้งบิล ไม่ตัดสต็อกบางส่วน** พร้อมข้อความชัดเจนว่าสินค้าใดไม่พอ
+- [x] หลัง checkout สำเร็จ แสดงใบเสร็จบนหน้าจอและพิมพ์ผ่าน browser ได้
+- [x] เลขที่บิล (`saleNumber`) ไม่ซ้ำกันเสมอ แม้ขายพร้อมกันหลาย session (auto-gen ปลอดภัยจาก race condition)
 
 ### F6 — Void บิล (Same-day Cancellation)
-- [ ] Void บิลได้เฉพาะบิลที่ `status = COMPLETED` และขายในวันเดียวกับที่กด void
-- [ ] Void บิลที่ข้ามวันแล้ว → ระบบปฏิเสธพร้อมข้อความชัดเจน
-- [ ] Void สำเร็จ → สร้าง `StockTransaction(IN)` ชดเชยครบทุกบรรทัด และ `product.quantity` คืนถูกต้อง
-- [ ] Void ไม่ลบ/แก้ไข `StockTransaction(OUT)` เดิมที่เกิดตอนขาย
-- [ ] บิล `VOIDED` ไม่ถูกนับในยอดขายรวมของ Dashboard/Reports แต่ยังปรากฏในประวัติการขายพร้อมสถานะ
+- [x] Void บิลได้เฉพาะบิลที่ `status = COMPLETED` และขายในวันเดียวกับที่กด void
+- [x] Void บิลที่ข้ามวันแล้ว → ระบบปฏิเสธพร้อมข้อความชัดเจน
+- [x] Void สำเร็จ → สร้าง `StockTransaction(IN)` ชดเชยครบทุกบรรทัด และ `product.quantity` คืนถูกต้อง
+- [x] Void ไม่ลบ/แก้ไข `StockTransaction(OUT)` เดิมที่เกิดตอนขาย
+- [x] บิล `VOIDED` ไม่ถูกนับในยอดขายรวมของ Dashboard/Reports แต่ยังปรากฏในประวัติการขายพร้อมสถานะ
 
 ### F7 — Dashboard/Reports สำหรับยอดขาย
-- [ ] Dashboard แสดง**ยอดขายวันนี้** (Σ `total` ของ `Sale` ที่ `status = COMPLETED` และ `createdAt` = วันนี้) และ
+- [x] Dashboard แสดง**ยอดขายวันนี้** (Σ `total` ของ `Sale` ที่ `status = COMPLETED` และ `createdAt` = วันนี้) และ
       **จำนวนบิลวันนี้** ถูกต้องตรงกับข้อมูล Sale จริง พร้อม**รายการขายล่าสุด**คู่กับ recent stock transactions เดิม
-- [ ] `/reports` แสดงกราฟยอดขายรายวันย้อนหลัง 30 วัน, สินค้าขายดี Top N (group by `productId` จาก `SaleItem`),
+- [x] `/reports` แสดงกราฟยอดขายรายวันย้อนหลัง 30 วัน, สินค้าขายดี Top N (group by `productId` จาก `SaleItem`),
       สัดส่วนวิธีชำระเงิน (CASH/TRANSFER/QR) ถูกต้อง
-- [ ] เมื่อ void บิล ตัวเลขใน Dashboard/Reports อัปเดตให้ไม่นับบิลนั้นทันที
+- [x] เมื่อ void บิล ตัวเลขใน Dashboard/Reports อัปเดตให้ไม่นับบิลนั้นทันที
 
 ### F8 — จัดการหมวดหมู่สินค้า (Category CRUD)
-- [ ] สร้าง/แก้ไข/ลบหมวดหมู่สินค้าได้
-- [ ] ชื่อหมวดหมู่ซ้ำ → ระบบปฏิเสธพร้อมข้อความแจ้งเตือน
-- [ ] ลบหมวดหมู่ที่มีสินค้าผูกอยู่ไม่ได้ → แจ้งจำนวนสินค้าที่ผูกอยู่
-- [ ] ฟอร์มสินค้า (สร้าง/แก้ไข) เลือกหมวดหมู่จาก dropdown ที่ดึงจากตาราง Category เท่านั้น
-- [ ] หน้ารายการสินค้า/ตะกร้า POS กรองตามหมวดหมู่ได้ถูกต้อง (อิง `categoryId`)
+- [x] สร้าง/แก้ไข/ลบหมวดหมู่สินค้าได้
+- [x] ชื่อหมวดหมู่ซ้ำ → ระบบปฏิเสธพร้อมข้อความแจ้งเตือน
+- [x] ลบหมวดหมู่ที่มีสินค้าผูกอยู่ไม่ได้ → แจ้งจำนวนสินค้าที่ผูกอยู่
+- [x] ฟอร์มสินค้า (สร้าง/แก้ไข) เลือกหมวดหมู่จาก dropdown ที่ดึงจากตาราง Category เท่านั้น
+- [x] หน้ารายการสินค้า/ตะกร้า POS กรองตามหมวดหมู่ได้ถูกต้อง (อิง `categoryId`)
 
 ### F9 — ปิดการขายประจำวันของแคชเชียร์ (Cashier Daily Closing)
-- [ ] แคชเชียร์เปิดหน้าปิดยอด เห็นสรุปยอดขายวันนี้ของตัวเอง (ยอดรวม, แยกตามวิธีชำระเงิน, จำนวนบิล, จำนวนบิล voided)
+- [x] แคชเชียร์เปิดหน้าปิดยอด เห็นสรุปยอดขายวันนี้ของตัวเอง (ยอดรวม, แยกตามวิธีชำระเงิน, จำนวนบิล, จำนวนบิล voided)
       คำนวณจากข้อมูลจริงอัตโนมัติ ไม่ต้องกรอกเอง
-- [ ] กรอกเงินสดที่นับได้จริงแล้วระบบคำนวณส่วนต่าง (ขาด/เกิน) ให้ทันที
-- [ ] ยืนยันปิดยอดสำเร็จ → สร้าง `CashierClosing` 1 record ต่อแคชเชียร์ต่อวัน (ปิดซ้ำวันเดิมไม่ได้)
-- [ ] หลังปิดยอดแล้ว บิลของแคชเชียร์คนนั้นในวันนั้นกด Void ไม่ได้อีก (ปุ่ม Void ถูกปิด/ระบบปฏิเสธ)
-- [ ] ดูประวัติการปิดยอดย้อนหลังได้ (รายวัน ต่อแคชเชียร์)
+- [x] กรอกเงินสดที่นับได้จริงแล้วระบบคำนวณส่วนต่าง (ขาด/เกิน) ให้ทันที
+- [x] ยืนยันปิดยอดสำเร็จ → สร้าง `CashierClosing` 1 record ต่อแคชเชียร์ต่อวัน (ปิดซ้ำวันเดิมไม่ได้)
+- [x] หลังปิดยอดแล้ว บิลของแคชเชียร์คนนั้นในวันนั้นกด Void ไม่ได้อีก (ปุ่ม Void ถูกปิด/ระบบปฏิเสธ)
+- [x] ดูประวัติการปิดยอดย้อนหลังได้ (รายวัน ต่อแคชเชียร์)
 
 ### F10 — ระบบสิทธิ์ผู้ใช้ (Role & Permission Management)
+> ⛔ **นอกขอบเขต v1** — พิมพ์เขียวสำหรับเฟสถัดไป (ดู [§7 Out of Scope](#7-out-of-scope-v1))
+> Acceptance Criteria ด้านล่างไม่นับรวมใน Definition of Done ของ v1
+
 - [ ] ผู้ที่มีสิทธิ์ `USERS:EDIT` สร้าง/แก้ไข/ลบ Role ได้ (ยกเว้น Role ระบบ "ผู้ดูแลระบบ" แก้ชื่อ/ลบไม่ได้)
 - [ ] กำหนดสิทธิ์ต่อ Role แบบตาราง matrix ต่อหน้า: เลือก View/Add/Edit/Delete แยกช่อง หรือกดปุ่มลัด "Full"/"Readonly"
 - [ ] Action ที่ไม่มีความหมายกับ resource นั้น (เช่น Edit/Delete บน Stock In/Stock Out) ถูก disable ในตาราง ไม่ให้เลือก
@@ -432,6 +443,8 @@ enum ResourceKey {
 - ประวัติการปิดยอดย้อนหลัง (ต่อแคชเชียร์)
 
 ### `/roles` — จัดการบทบาทและสิทธิ์ (ต้องมีสิทธิ์ `USERS:EDIT`)
+> ⛔ **นอกขอบเขต v1** — พิมพ์เขียวสำหรับเฟสถัดไป (ดู [§7 Out of Scope](#7-out-of-scope-v1))
+
 - ตาราง list บทบาททั้งหมด พร้อมจำนวนผู้ใช้ที่ผูกอยู่ในแต่ละบทบาท
 - หน้าแก้ไขบทบาท: ตาราง matrix (แถว = resource/หน้า, คอลัมน์ = View/Add/Edit/Delete) พร้อมปุ่มลัด "Full"/"Readonly"
   ต่อแถว — ช่องที่ไม่มีความหมายกับ resource นั้นถูก disable (ดูตารางใน [4. ระบบสิทธิ์ผู้ใช้](#4-ระบบสิทธิ์ผู้ใช้-better-auth--role-based-permission))
@@ -442,17 +455,19 @@ enum ResourceKey {
 - เพิ่มเมนู **"ประวัติการขาย"** → `/pos/history`
 - เพิ่มเมนู **"ปิดยอดประจำวัน"** → `/pos/closing`
 - เพิ่มเมนู **"หมวดหมู่สินค้า"** → `/categories` (จัดกลุ่มไว้ใกล้เมนูสินค้า)
-- เพิ่มเมนู **"บทบาทและสิทธิ์"** → `/roles` (แสดงเฉพาะผู้ที่มีสิทธิ์ `USERS:EDIT`)
-- **ทุกเมนูแสดง/ซ่อนตามสิทธิ์ `VIEW` ของผู้ใช้ที่ login อยู่เสมอ** — resource ที่ไม่มีสิทธิ์ View จะไม่ปรากฏใน
-  Sidebar เลย (ดู [4. ระบบสิทธิ์ผู้ใช้](#4-ระบบสิทธิ์ผู้ใช้-better-auth--role-based-permission))
+- ⛔ *(นอกขอบเขต v1)* เพิ่มเมนู **"บทบาทและสิทธิ์"** → `/roles` (แสดงเฉพาะผู้ที่มีสิทธิ์ `USERS:EDIT`)
+- ⛔ *(นอกขอบเขต v1)* **ทุกเมนูแสดง/ซ่อนตามสิทธิ์ `VIEW` ของผู้ใช้ที่ login อยู่เสมอ** — resource ที่ไม่มีสิทธิ์ View
+  จะไม่ปรากฏใน Sidebar เลย (ดู [4. ระบบสิทธิ์ผู้ใช้](#4-ระบบสิทธิ์ผู้ใช้-better-auth--role-based-permission))
+  — **v1 แสดงทุกเมนูให้ผู้ใช้ที่ล็อกอินแล้วเท่ากันทุกคน**
 
 ### Auth
-- ทุก route ผ่าน guard เดิม (proxy) เหมือนหน้าอื่นทั้งหมด **บวกการตรวจสิทธิ์ `VIEW` ต่อ resource** ตามที่กำหนด
-  ในระบบ Role-Based Permission (ดูหัวข้อ 4) — ผู้ใช้แต่ละคนเข้าได้เฉพาะหน้าที่บทบาทของตนอนุญาต ไม่ใช่ทุกคนเท่ากัน
-  อีกต่อไป
-- ปุ่มชำระเงิน (checkout) ต้องมีสิทธิ์ `POS:ADD`, ปุ่ม Void ต้องมีสิทธิ์ `POS_HISTORY:DELETE`, ปุ่มปิดยอดต้องมี
-  สิทธิ์ `POS_CLOSING:ADD`
+- ทุก route ผ่าน guard เดิม (proxy) เหมือนหน้าอื่นทั้งหมด — **v1 ตรวจแค่ว่าล็อกอินแล้วหรือยัง**
+  ผู้ใช้ที่ผ่านด่านนี้เข้าได้ทุกหน้าเท่ากันทุกคน
 - `cashierId` ผูกกับ session user ปัจจุบันโดยอัตโนมัติตอน checkout (ไม่ให้เลือกเอง)
+- ⛔ *(นอกขอบเขต v1)* **บวกการตรวจสิทธิ์ `VIEW` ต่อ resource** ตามที่กำหนดในระบบ Role-Based Permission
+  (ดูหัวข้อ 4) — ผู้ใช้แต่ละคนเข้าได้เฉพาะหน้าที่บทบาทของตนอนุญาต
+- ⛔ *(นอกขอบเขต v1)* ปุ่มชำระเงิน (checkout) ต้องมีสิทธิ์ `POS:ADD`, ปุ่ม Void ต้องมีสิทธิ์ `POS_HISTORY:DELETE`,
+  ปุ่มปิดยอดต้องมีสิทธิ์ `POS_CLOSING:ADD`
 
 ---
 
@@ -473,10 +488,19 @@ enum ResourceKey {
 - ลูกค้า/สมาชิก (customer, loyalty program)
 - บัตรเครดิต/เดบิต (CARD) — รอเชื่อม payment gateway จริงในเฟสถัดไป
 
-**ฝั่งสิทธิ์ผู้ใช้ (ใหม่)**
-- ผู้ใช้ 1 คนมีได้เพียง 1 บทบาท (v1 ยังไม่รองรับหลายบทบาทซ้อนกันต่อผู้ใช้)
-- ไม่มีสิทธิ์ระดับ "แถว/รายการ" (row-level, เช่น "เห็นเฉพาะบิลของตัวเอง") — v1 คุมสิทธิ์ระดับหน้า/โมดูลเท่านั้น
-- ไม่มี audit log การเปลี่ยนแปลงสิทธิ์ (ใครแก้ role ให้ใคร เมื่อไหร่)
+**ฝั่งสิทธิ์ผู้ใช้ (Role-Based Permission)**
+- **ระบบสิทธิ์ตามบทบาททั้งระบบอยู่นอกขอบเขต v1** — ไม่มีตาราง `Role` / `RolePermission`, ไม่มี `User.roleId`,
+  ไม่มี page guard เช็ค `VIEW` และไม่มี action guard เช็ค `ADD`/`EDIT`/`DELETE`
+  v1 มีด่านเดียวคือ **ล็อกอินแล้วหรือยัง** — ผ่านด่านนี้แล้วเข้าได้ทุกหน้า ทำได้ทุก action เท่ากันทุกคน
+- แบบที่ออกแบบไว้แล้ว **ยังคงอยู่ในเอกสารนี้ในฐานะพิมพ์เขียวของเฟสถัดไป ไม่ใช่ข้อผูกพันของ v1** ได้แก่
+  [§4 ระบบสิทธิ์ผู้ใช้](#4-ระบบสิทธิ์ผู้ใช้-better-auth--role-based-permission) ทั้งหัวข้อ · ส่วน `Role`,
+  `RolePermission`, `User.roleId`, enum `PermissionAction`, enum `ResourceKey` ใน §2 Data Model ·
+  F10 ใน §5 · route `/roles` และย่อหน้า Sidebar/Auth ใน §6 ·
+  หัวข้อ "Phase ถัดไป (ยังไม่กำหนดวัน)" ท้าย §8 (เดิมคือ Phase 2.6)
+- เมื่อยกมาทำจริงในเฟสถัดไป ขอบเขตต่อไปนี้ยังคงถูกกันออกอยู่ดี:
+  - ผู้ใช้ 1 คนมีได้เพียง 1 บทบาท (ไม่รองรับหลายบทบาทซ้อนกันต่อผู้ใช้)
+  - ไม่มีสิทธิ์ระดับ "แถว/รายการ" (row-level เช่น "เห็นเฉพาะบิลของตัวเอง") — คุมสิทธิ์ระดับหน้า/โมดูลเท่านั้น
+  - ไม่มี audit log การเปลี่ยนแปลงสิทธิ์ (ใครแก้ role ให้ใคร เมื่อไหร่)
 
 ---
 
@@ -485,89 +509,69 @@ enum ResourceKey {
 ### ✅ Phase 1 — Foundation (วันที่ 1)
 ตั้งรากฐานโปรเจกต์ ฐานข้อมูล และสมองของโปรเจกต์
 
-- [ ] ตั้งโปรเจกต์ Next.js 16 (App Router) + TypeScript ด้วย pnpm
-- [ ] ติดตั้งและตั้งค่า Tailwind CSS v4 + shadcn/ui
-- [ ] ติดตั้ง Prisma + เขียน schema: `Product`, `StockTransaction`, `enum TransactionType {IN, OUT}`
-- [ ] เชื่อมต่อ PostgreSQL (ตั้ง `DATABASE_URL` ใน `.env`)
-- [ ] รัน migration ครั้งแรก (`prisma migrate dev --name init`)
-- [ ] เขียน seed script + Seed ข้อมูลตัวอย่าง **SKU-1001 ถึง SKU-1007**
-- [ ] วาง `CLAUDE.md` (สมองของโปรเจกต์: โครงสร้าง, คำสั่ง, convention)
-- [ ] ตรวจสอบ: `pnpm dev` เปิดได้ + `prisma studio` เห็นข้อมูล seed 7 รายการ
+- [x] ตั้งโปรเจกต์ Next.js 16 (App Router) + TypeScript ด้วย pnpm
+- [x] ติดตั้งและตั้งค่า Tailwind CSS v4 + shadcn/ui
+- [x] ติดตั้ง Prisma + เขียน schema: `Product`, `StockTransaction`, `enum TransactionType {IN, OUT}`
+- [x] เชื่อมต่อ PostgreSQL (ตั้ง `DATABASE_URL` ใน `.env`)
+- [x] รัน migration ครั้งแรก (`prisma migrate dev --name init`)
+- [x] เขียน seed script + Seed ข้อมูลตัวอย่าง **SKU-1001 ถึง SKU-1007**
+- [x] วาง `CLAUDE.md` (สมองของโปรเจกต์: โครงสร้าง, คำสั่ง, convention)
+- [x] ตรวจสอบ: `pnpm dev` เปิดได้ + `prisma studio` เห็นข้อมูล seed 7 รายการ
 
 ### ✅ Phase 2 — Core Features (วันที่ 2)
 ฟีเจอร์หลักที่ใช้งานได้จริง
 
-- [ ] CRUD สินค้าครบวงจร (Create / Read / Update / Delete) ผ่าน Server Actions + Zod
-- [ ] หน้ารายการสินค้า + ค้นหา/กรอง
-- [ ] Stock In: ฟอร์ม → `prisma.$transaction` (สร้าง txn + เพิ่ม quantity)
-- [ ] Stock Out: ฟอร์ม → `prisma.$transaction` (ตรวจยอด + **กันเบิกเกิน** + สร้าง txn + ลด quantity)
-- [ ] Dashboard: สรุปยอด + มูลค่าสต็อก + รายการเคลื่อนไหวล่าสุด
-- [ ] แจ้งเตือนสินค้าใกล้หมด (`quantity ≤ reorderPoint`) + Badge นับจำนวน
-- [ ] Custom Slash Commands สำหรับงานที่ทำบ่อย (เช่น สร้าง component, generate CRUD, สร้าง migration)
-- [ ] ระบบ Auth (Better Auth): login / register / forgot-password / reset-password + guard ทุกหน้าด้วย proxy
+- [x] CRUD สินค้าครบวงจร (Create / Read / Update / Delete) ผ่าน Server Actions + Zod
+- [x] หน้ารายการสินค้า + ค้นหา/กรอง
+- [x] Stock In: ฟอร์ม → `prisma.$transaction` (สร้าง txn + เพิ่ม quantity)
+- [x] Stock Out: ฟอร์ม → `prisma.$transaction` (ตรวจยอด + **กันเบิกเกิน** + สร้าง txn + ลด quantity)
+- [x] Dashboard: สรุปยอด + มูลค่าสต็อก + รายการเคลื่อนไหวล่าสุด
+- [x] แจ้งเตือนสินค้าใกล้หมด (`quantity ≤ reorderPoint`) + Badge นับจำนวน
+- [x] Custom Slash Commands สำหรับงานที่ทำบ่อย (เช่น สร้าง component, generate CRUD, สร้าง migration)
+- [x] ระบบ Auth (Better Auth): login / register / forgot-password / reset-password + guard ทุกหน้าด้วย proxy
       (Next.js 16)
-- [ ] หน้าเสริมตาม design + เชื่อมลิงก์ใน Sidebar/ProfileMenu: **รายงาน** (`/reports` — สรุป 30 วัน + กราฟ),
+- [x] หน้าเสริมตาม design + เชื่อมลิงก์ใน Sidebar/ProfileMenu: **รายงาน** (`/reports` — สรุป 30 วัน + กราฟ),
       **ผู้ใช้งาน** (`/users` — list จากตาราง user), **ตั้งค่า** (`/settings` — แก้โปรไฟล์/เปลี่ยนรหัสผ่านผ่าน Better Auth)
 
-### ⬜ Phase 2.5 — POS Module (แทรกต่อจาก Phase 2 ก่อนเริ่ม Phase 3)
+### ✅ Phase 2.5 — POS Module (แทรกต่อจาก Phase 2 ก่อนเริ่ม Phase 3)
 เพิ่มระบบขายหน้าร้าน ต่อยอดจากกลไก Stock Out เดิม
 
-- [ ] เพิ่ม schema: `Sale`, `SaleItem`, enum `PaymentMethod`, enum `SaleStatus`, `StockTransaction.saleId` (FK optional)
-- [ ] รัน migration: `prisma migrate dev --name add_pos`
-- [ ] Server actions (Zod validation ตาม pattern เดียวกับ Stock In/Out เดิม):
+- [x] เพิ่ม schema: `Sale`, `SaleItem`, enum `PaymentMethod`, enum `SaleStatus`, `StockTransaction.saleId` (FK optional)
+- [x] รัน migration: `prisma migrate dev --name add_pos`
+- [x] Server actions (Zod validation ตาม pattern เดียวกับ Stock In/Out เดิม):
   - `createSale` — checkout, atomic `$transaction`, กันขายเกินสต็อก
   - `voidSale` — atomic `$transaction`, ตรวจ same-day, สร้าง StockTransaction(IN) ชดเชย
   - `listSales`, `getSaleById` — สำหรับหน้าประวัติการขาย
-- [ ] Auto sale-number generator รูปแบบ `INV-000001` (หา max +1 แบบเดียวกับ SKU auto-gen)
-- [ ] หน้า `/pos` — product picker + cart + checkout dialog + receipt/print view
-- [ ] หน้า `/pos/history` — list + filter วันที่/สถานะ + void action
-- [ ] Sidebar: เพิ่มเมนู "ขายหน้าร้าน (POS)" และ "ประวัติการขาย"
-- [ ] Dashboard: การ์ดยอดขายวันนี้ / จำนวนบิลวันนี้ / รายการขายล่าสุด
-- [ ] `/reports`: กราฟยอดขาย 30 วัน, สินค้าขายดี Top N, สัดส่วนวิธีชำระเงิน
-- [ ] Seed script: เพิ่มตัวอย่างบิลขาย ~5-10 บิล (คละวิธีชำระเงิน + มีบิล voided อย่างน้อย 1 บิล) สำหรับ demo/report
-- [ ] เพิ่ม schema: `Category`, เปลี่ยน `Product.category` (String) เป็น `Product.categoryId` (FK → Category) +
+- [x] Auto sale-number generator รูปแบบ `INV-000001` (หา max +1 แบบเดียวกับ SKU auto-gen)
+- [x] หน้า `/pos` — product picker + cart + checkout dialog + receipt/print view
+- [x] หน้า `/pos/history` — list + filter วันที่/สถานะ + void action
+- [x] Sidebar: เพิ่มเมนู "ขายหน้าร้าน (POS)" และ "ประวัติการขาย"
+- [x] Dashboard: การ์ดยอดขายวันนี้ / จำนวนบิลวันนี้ / รายการขายล่าสุด
+- [x] `/reports`: กราฟยอดขาย 30 วัน, สินค้าขายดี Top N, สัดส่วนวิธีชำระเงิน
+- [x] Seed script: เพิ่มตัวอย่างบิลขาย ~5-10 บิล (คละวิธีชำระเงิน + มีบิล voided อย่างน้อย 1 บิล) สำหรับ demo/report
+- [x] เพิ่ม schema: `Category`, เปลี่ยน `Product.category` (String) เป็น `Product.categoryId` (FK → Category) +
       migrate ข้อมูลหมวดหมู่เดิมที่เป็น string ให้กลายเป็น Category record
-- [ ] เพิ่ม schema: `CashierClosing` + unique `(cashierId, closingDate)`
-- [ ] Server actions: `createCategory`, `updateCategory`, `deleteCategory` (block ถ้ามีสินค้าผูกอยู่)
-- [ ] Server actions: `closeCashierDay` (atomic — สรุปยอด + บันทึก CashierClosing), `getTodayClosingStatus`,
+- [x] เพิ่ม schema: `CashierClosing` + unique `(cashierId, closingDate)`
+- [x] Server actions: `createCategory`, `updateCategory`, `deleteCategory` (block ถ้ามีสินค้าผูกอยู่)
+- [x] Server actions: `closeCashierDay` (atomic — สรุปยอด + บันทึก CashierClosing), `getTodayClosingStatus`,
       `listClosingHistory`
-- [ ] แก้ `voidSale` ให้ตรวจก่อนว่ามี `CashierClosing` ของแคชเชียร์+วันนั้นแล้วหรือยัง ถ้ามี → ปฏิเสธการ void
-- [ ] หน้า `/categories` (list + create/edit/delete dialog)
-- [ ] หน้า `/pos/closing` (สรุปยอดวันนี้ + ฟอร์มนับเงินสด + ประวัติปิดยอด)
-- [ ] Sidebar: เพิ่มเมนู "หมวดหมู่สินค้า" และ "ปิดยอดประจำวัน"
-- [ ] ตรวจสอบ: ขายเกินสต็อกที่มี → ถูกปฏิเสธทั้งบิล ไม่ตัดสต็อกบางส่วน; checkout และ void เป็น atomic ทั้งคู่
+- [x] แก้ `voidSale` ให้ตรวจก่อนว่ามี `CashierClosing` ของแคชเชียร์+วันนั้นแล้วหรือยัง ถ้ามี → ปฏิเสธการ void
+- [x] หน้า `/categories` (list + create/edit/delete dialog)
+- [x] หน้า `/pos/closing` (สรุปยอดวันนี้ + ฟอร์มนับเงินสด + ประวัติปิดยอด)
+- [x] Sidebar: เพิ่มเมนู "หมวดหมู่สินค้า" และ "ปิดยอดประจำวัน"
+- [x] ตรวจสอบ: ขายเกินสต็อกที่มี → ถูกปฏิเสธทั้งบิล ไม่ตัดสต็อกบางส่วน; checkout และ void เป็น atomic ทั้งคู่
       (ทดสอบ concurrent checkout ไม่ทำให้สต็อกติดลบ); ตัวเลข Dashboard/Reports ตรงกับข้อมูล Sale จริงเสมอ
       รวมถึงหลัง void; ลบหมวดหมู่ที่มีสินค้าผูกอยู่ไม่ได้; ปิดยอดซ้ำวันเดิมไม่ได้; void บิลหลังปิดยอดแล้วไม่ได้
 
-### ⬜ Phase 2.6 — Role-Based Permission (แทรกต่อจาก Phase 2.5 ก่อนเริ่ม Phase 3)
-เพิ่มระบบสิทธิ์ผู้ใช้ให้ Better Auth ครอบทุกหน้าที่มีอยู่ในระบบ ณ ตอนนี้ (F1–F9)
+> ℹ️ **Phase 2.6 (Role-Based Permission) ถูกยกออกจากไทม์ไลน์ v1 แล้ว** — checklist เดิมย้ายไปอยู่ท้ายหัวข้อนี้
+> ใต้ Phase 5 ในชื่อ "Phase ถัดไป (ยังไม่กำหนดวัน)" · เหตุผลดูที่ [§7 Out of Scope](#7-out-of-scope-v1)
 
-- [ ] เพิ่ม schema: `Role`, `RolePermission`, enum `PermissionAction`, enum `ResourceKey`
-- [ ] เพิ่ม `roleId` ให้ตาราง `user` ของ Better Auth ผ่าน `additionalFields` แล้ว sync ด้วย
-      `npx @better-auth/cli generate`
-- [ ] รัน migration: `prisma migrate dev --name add_rbac`
-- [ ] Seed บทบาทเริ่มต้น 3 บทบาท: ผู้ดูแลระบบ (Full ทุก resource, `isSystem=true`), ผู้จัดการร้าน, แคชเชียร์
-      ตามตารางสิทธิ์เริ่มต้นใน [4. ระบบสิทธิ์ผู้ใช้](#4-ระบบสิทธิ์ผู้ใช้-better-auth--role-based-permission)
-- [ ] เขียน helper กลาง `requirePermission(resource, action)` เรียกใช้ต้นทุก Server Action ที่มีผลต่อข้อมูล
-      (add/edit/delete) ของทุกโมดูล (Products, Categories, Stock In/Out, POS, POS History, POS Closing, Users)
-- [ ] เพิ่ม page guard ฝั่ง server เช็คสิทธิ์ `VIEW` ก่อน render ทุกหน้า — ไม่ผ่าน → redirect ไปหน้า Access Denied
-- [ ] Sidebar: กรองเมนูตามสิทธิ์ `VIEW` ของผู้ใช้ที่ login อยู่ (ซ่อนเมนูที่ไม่มีสิทธิ์)
-- [ ] ปุ่ม เพิ่ม/แก้ไข/ลบ ในทุกหน้าที่มีอยู่แล้ว (Products, Categories, Stock In/Out, POS History) ผูกกับสิทธิ์
-      ที่ตรงกันของ resource นั้น (ซ่อน/ปิดใช้งานเมื่อไม่มีสิทธิ์)
-- [ ] Server actions: `createRole`, `updateRole`, `deleteRole` (block role ที่ `isSystem=true`), `assignUserRole`
-- [ ] หน้า `/roles` — list บทบาท + ตาราง matrix แก้สิทธิ์ (View/Add/Edit/Delete + ปุ่มลัด Full/Readonly)
-- [ ] หน้า `/users` — เพิ่มคอลัมน์ Role + dropdown เปลี่ยน role ต่อผู้ใช้
-- [ ] Sidebar: เพิ่มเมนู "บทบาทและสิทธิ์" (แสดงเฉพาะผู้มีสิทธิ์ `USERS:EDIT`)
-- [ ] ตรวจสอบ: ผู้ใช้ที่ `roleId=null` เข้าได้เฉพาะ `/settings`; ไม่มีสิทธิ์ View → เมนูหายและเข้า URL ตรงถูก
-      block; ไม่มีสิทธิ์ Add/Edit/Delete → เรียก Server Action ตรงถูกปฏิเสธแม้ UI ไม่ได้ซ่อนปุ่ม; ลบ/เปลี่ยน role
-      ผู้ดูแลระบบคนสุดท้ายไม่ได้; แก้ชื่อ/ลบบทบาทระบบไม่ได้
+### 🚧 Phase 3 — Agentic Quality (วันที่ 3)
+ยกระดับคุณภาพด้วย agent, MCP และ automation — sub-agent ครบแล้ว เหลือ MCP + hooks
 
-### 🧠 Phase 3 — Agentic Quality (วันที่ 3)
-ยกระดับคุณภาพด้วย agent, MCP และ automation
-
-- [ ] Sub-agent: `code-reviewer` (รีวิวโค้ดตาม convention โปรเจกต์)
-- [ ] Sub-agent: `test-writer` (เขียน/เติม test ให้ฟีเจอร์)
-- [ ] Sub-agent: `security-auditor` (ตรวจช่องโหว่/แนวปฏิบัติด้านความปลอดภัย)
+- [x] Sub-agent: `code-reviewer` (รีวิวโค้ดตาม convention โปรเจกต์)
+- [x] Sub-agent: `test-writer` (เขียน/เติม test ให้ฟีเจอร์)
+- [x] Sub-agent: `security-auditor` (ตรวจช่องโหว่/แนวปฏิบัติด้านความปลอดภัย)
 - [ ] MCP integration: **PostgreSQL MCP** (query/inspect DB) + **GitHub MCP** (issue/PR)
 - [ ] Hooks: lint / format / test อัตโนมัติหลังแก้ไขโค้ด (post-edit hook)
 - [ ] ตรวจสอบ: แก้โค้ดแล้ว hook รัน format + lint อัตโนมัติ, เรียก sub-agent ทำงานได้
@@ -594,7 +598,42 @@ enum ResourceKey {
 - [ ] Backup strategy: dump PostgreSQL ตามรอบ + เก็บนอกเครื่อง
 - [ ] Rollback strategy: กลับไป image เวอร์ชันก่อนหน้าได้
 - [ ] Monitoring: health check endpoint + alert เมื่อ service ล่ม
-- [ ] ตรวจสอบ: เข้าผ่าน HTTPS ได้, deploy ใหม่ไม่มี downtime, กู้คืนจาก backup ได้
+- [ ] ⏸️ **ต่อ mail provider จริง (SMTP/API) ใน `sendMail()` ที่ `lib/auth.ts`**
+      — ⚠️ **รอผู้ใช้แจ้งว่าต่อ server และระบบอีเมลเรียบร้อยแล้วก่อน จึงเริ่มทำได้ ห้ามเริ่มเอง**
+      ปัจจุบัน `sendMail()` พิมพ์ลิงก์ลง console เฉพาะตอน dev และ **throw ทิ้งบน production** เพื่อกันลิงก์
+      รีเซ็ตรหัสผ่าน (เป็น credential ชั่วคราว) หลุดลง log — ถ้ายังไม่ต่อ ฟีเจอร์ลืมรหัสผ่านจะใช้ไม่ได้จริงบน
+      production ทั้งที่ผู้ใช้ปลายทางยังเห็นข้อความ "ส่งลิงก์แล้ว" ตามปกติ (Better Auth เรียกเป็น background task
+      แล้วดัก error ไว้เอง — error โผล่เฉพาะใน server log)
+- [ ] ตรวจสอบ: เข้าผ่าน HTTPS ได้, deploy ใหม่ไม่มี downtime, กู้คืนจาก backup ได้,
+      ขอลิงก์ลืมรหัสผ่านแล้วได้รับอีเมลจริงและตั้งรหัสผ่านใหม่สำเร็จ
+
+### ⏭️ Phase ถัดไป (ยังไม่กำหนดวัน) — Role-Based Permission
+> ⛔ **นอกขอบเขต v1** — พิมพ์เขียวสำหรับเฟสถัดไป (ดู [§7 Out of Scope](#7-out-of-scope-v1))
+> เดิมคือ "Phase 2.6" ที่แทรกอยู่ระหว่าง Phase 2.5 กับ Phase 3 — ยกออกจากไทม์ไลน์ v1 แล้ว
+> เริ่มทำเมื่อ Phase 1–5 ปิดครบและมีการอนุมัติขอบเขตใหม่ · ไม่นับรวมใน
+> [§9 Definition of Done](#9-เกณฑ์ความสำเร็จโดยรวม-definition-of-done) ของ v1
+
+เพิ่มระบบสิทธิ์ผู้ใช้ให้ Better Auth ครอบทุกหน้าที่มีอยู่ในระบบ (F1–F9)
+
+- [ ] เพิ่ม schema: `Role`, `RolePermission`, enum `PermissionAction`, enum `ResourceKey`
+- [ ] เพิ่ม `roleId` ให้ตาราง `user` ของ Better Auth ผ่าน `additionalFields` แล้ว sync ด้วย
+      `npx @better-auth/cli generate`
+- [ ] รัน migration: `prisma migrate dev --name add_rbac`
+- [ ] Seed บทบาทเริ่มต้น 3 บทบาท: ผู้ดูแลระบบ (Full ทุก resource, `isSystem=true`), ผู้จัดการร้าน, แคชเชียร์
+      ตามตารางสิทธิ์เริ่มต้นใน [4. ระบบสิทธิ์ผู้ใช้](#4-ระบบสิทธิ์ผู้ใช้-better-auth--role-based-permission)
+- [ ] เขียน helper กลาง `requirePermission(resource, action)` เรียกใช้ต้นทุก Server Action ที่มีผลต่อข้อมูล
+      (add/edit/delete) ของทุกโมดูล (Products, Categories, Stock In/Out, POS, POS History, POS Closing, Users)
+- [ ] เพิ่ม page guard ฝั่ง server เช็คสิทธิ์ `VIEW` ก่อน render ทุกหน้า — ไม่ผ่าน → redirect ไปหน้า Access Denied
+- [ ] Sidebar: กรองเมนูตามสิทธิ์ `VIEW` ของผู้ใช้ที่ login อยู่ (ซ่อนเมนูที่ไม่มีสิทธิ์)
+- [ ] ปุ่ม เพิ่ม/แก้ไข/ลบ ในทุกหน้าที่มีอยู่แล้ว (Products, Categories, Stock In/Out, POS History) ผูกกับสิทธิ์
+      ที่ตรงกันของ resource นั้น (ซ่อน/ปิดใช้งานเมื่อไม่มีสิทธิ์)
+- [ ] Server actions: `createRole`, `updateRole`, `deleteRole` (block role ที่ `isSystem=true`), `assignUserRole`
+- [ ] หน้า `/roles` — list บทบาท + ตาราง matrix แก้สิทธิ์ (View/Add/Edit/Delete + ปุ่มลัด Full/Readonly)
+- [ ] หน้า `/users` — เพิ่มคอลัมน์ Role + dropdown เปลี่ยน role ต่อผู้ใช้
+- [ ] Sidebar: เพิ่มเมนู "บทบาทและสิทธิ์" (แสดงเฉพาะผู้มีสิทธิ์ `USERS:EDIT`)
+- [ ] ตรวจสอบ: ผู้ใช้ที่ `roleId=null` เข้าได้เฉพาะ `/settings`; ไม่มีสิทธิ์ View → เมนูหายและเข้า URL ตรงถูก
+      block; ไม่มีสิทธิ์ Add/Edit/Delete → เรียก Server Action ตรงถูกปฏิเสธแม้ UI ไม่ได้ซ่อนปุ่ม; ลบ/เปลี่ยน role
+      ผู้ดูแลระบบคนสุดท้ายไม่ได้; แก้ชื่อ/ลบบทบาทระบบไม่ได้
 
 ---
 
@@ -609,6 +648,7 @@ enum ResourceKey {
   (ลบไม่ได้ถ้ายังมีสินค้าผูกอยู่)
 - แคชเชียร์ปิดยอดขายประจำวันได้ถูกต้อง 1 ครั้ง/คน/วัน พร้อมส่วนต่างเงินสดที่คำนวณอัตโนมัติ และหลังปิดยอดแล้ว void
   บิลของวันนั้นไม่ได้อีก
-- ผู้ใช้แต่ละคนเข้าถึงได้เฉพาะหน้า/ทำได้เฉพาะ action (View/Add/Edit/Delete) ที่บทบาทของตนได้รับสิทธิ์เท่านั้น —
-  ทั้งฝั่ง UI (เมนู/ปุ่มซ่อนถูกต้อง) และฝั่ง Server Action (ปฏิเสธคำขอแม้เรียกตรงโดยไม่ผ่าน UI)
+- ผู้ใช้ต้องล็อกอินก่อนจึงเข้าถึงหน้าใด ๆ ได้ (login/register/forgot-password/reset-password ใช้งานได้ครบ และ
+  proxy guard เด้งผู้ที่ยังไม่ล็อกอินไปหน้า login เสมอ) — **v1 ยังไม่แบ่งสิทธิ์รายหน้า/ราย action**
+  ผู้ใช้ที่ล็อกอินแล้วเข้าถึงได้ทุกหน้าเท่ากัน
 - ระบบขึ้น production ผ่าน HTTPS พร้อม CI/CD, backup และ monitoring

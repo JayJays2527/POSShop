@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/generated/prisma
+
+# ยกเว้นไฟล์ตัวอย่าง env ให้ commit ได้
+!.env.example
+
+# MCP config (มี credentials ของ database — ห้าม commit)
+.mcp.json
